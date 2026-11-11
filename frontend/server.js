@@ -21,7 +21,16 @@ app.use(express.static(path.join(__dirname, 'public')));
 function upstreamHeaders(req, extra = {}) {
   const headers = Object.assign({ 'User-Agent': 'sandbox-client' }, extra);
   if (req.headers.authorization) headers['Authorization'] = req.headers.authorization;
+  if (req.headers.cookie) headers['Cookie'] = req.headers.cookie;
+  if (req.headers['x-csrftoken']) headers['X-CSRFToken'] = req.headers['x-csrftoken'];
   return headers;
+}
+
+function forwardSetCookies(upstream, res) {
+  const cookies = typeof upstream.headers.getSetCookie === 'function'
+    ? upstream.headers.getSetCookie()
+    : [upstream.headers.get('set-cookie')].filter(Boolean);
+  if (cookies.length) res.setHeader('Set-Cookie', cookies);
 }
 
 async function fetchWithTimeout(url, options, timeoutMs = 30000) {
@@ -108,6 +117,7 @@ app.post('/api/graphql', async (req, res) => {
       body: JSON.stringify(payload)
     }, 45000);
 
+    forwardSetCookies(upstream, res);
     const text = await upstream.text();
     let json;
     try {
@@ -158,6 +168,7 @@ app.all('/api/fhir/*', async (req, res) => {
 
   try {
     const upstream = await fetchWithTimeout(targetUrl, options, 30000);
+    forwardSetCookies(upstream, res);
     const contentType = upstream.headers.get('content-type') || '';
     const text = await upstream.text();
 

@@ -103,8 +103,8 @@ const PoliciesModule = (function () {
       const p = await OpenIMISApi.getProductByCode(code);
       if (!p) { SandboxUtil.toast('Produk tidak ditemukan', 'warning'); return; }
 
-      const svcs = p.productServices || [];
-      const itms = p.productItems || [];
+      const svcs = p.services || [];
+      const itms = p.items || [];
 
       AppModal.open(`Produk ${p.code}`, `
         <div class="space-y-3 text-[11px]">
@@ -299,7 +299,9 @@ const PoliciesModule = (function () {
           ${kv('Kadaluwarsa', SandboxUtil.dateOnly(p.expiryDate))}
           ${kv('Nilai Polis', SandboxUtil.money(p.value))}
           ${kv('Plafon (dari produk)', SandboxUtil.money(p.product ? p.product.ceiling : null))}
-          ${kv('Sisa Saldo', SandboxUtil.money(p.balance))}
+          ${kv('Sisa Saldo', p.balance === undefined || p.balance === null
+            ? 'Tidak tersedia pada query daftar polis'
+            : SandboxUtil.money(p.balance))}
           ${kv('Deductible (dari produk)', SandboxUtil.money(p.product ? p.product.deductible : null))}
         </div>
         <div class="pt-2 border-t border-slate-100 flex justify-between">

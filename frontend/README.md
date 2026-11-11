@@ -182,6 +182,8 @@ Buka tombol **"Cara Kerja GraphQL"** di header, atau tombol `?` di setiap halama
 | **Filter & Urutan** | konvensi `_Icontains`, `_Gte`, `orderBy` dengan tanda minus |
 | **GraphQL vs FHIR** | kapan pakai yang mana, tabel padanan resource |
 
+Klien API mengambil token melalui `getCsrfToken` setelah autentikasi, lalu mengirimkannya sebagai `X-CSRFToken`. Proxy meneruskan header tersebut dan cookie sesi browser ke openIMIS, serta mengembalikan cookie sesi dari backend agar sesi CSRF tetap konsisten.
+
 ### "Lihat GraphQL" di setiap aksi
 
 Setiap operasi tulis/baca menampilkan pop-up berisi:
