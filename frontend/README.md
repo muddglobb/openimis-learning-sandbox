@@ -442,8 +442,12 @@ Tab **Deteksi Anomali Klaim** mengambil klaim dari openIMIS (`claims`), mengirim
 | Klaim ganda | peserta + diagnosa sama, tanggal mulai ≤ 7 hari |
 | Pola aneh | IsolationForest dilatih per-batch pada klaim yang dikirim (min. 30 klaim) |
 
-Prasyarat: Python 3.10+ dengan `pip install -r ai/requirements.txt`. Atur `PYTHON_BIN` bila
-perintahnya bukan `python3`. Ambang ada di `RULES` pada `ai/claim_anomaly.py`.
+Prasyarat: Python 3.10+ dan dependensi dari `ai/requirements.txt`. Dari folder `frontend`, pasang
+dependensi dengan `py -3 -m pip install -r ai/requirements.txt` di Windows atau
+`python3 -m pip install -r ai/requirements.txt` di macOS/Linux. Di Windows, server menggunakan
+Python Launcher (`py -3`) secara default agar tidak bergantung pada alias Microsoft Store; di
+macOS/Linux, server menggunakan `python3`. Atur `PYTHON_BIN` ke executable Python yang sesuai
+jika instalasi Anda berbeda. Ambang ada di `RULES` pada `ai/claim_anomaly.py`.
 
 Catatan: aturan "tagihan di atas katalog" hanya berlaku untuk klaim yang punya rincian
 item/tindakan, sedangkan openIMIS 26.04 tidak dapat menyimpan klaim dengan rincian (lihat

@@ -243,19 +243,27 @@ app.get('/api/schema', async (req, res) => {
 // Anomaly detection (Python: aturan + IsolationForest)
 // ------------------------------------------------------------
 const { spawn } = require('child_process');
-const PYTHON_BIN = process.env.PYTHON_BIN || 'python3';
+const PYTHON_BIN = process.env.PYTHON_BIN || (process.platform === 'win32' ? 'py' : 'python3');
+const PYTHON_ARGS = !process.env.PYTHON_BIN && process.platform === 'win32' ? ['-3'] : [];
 const ANOMALY_SCRIPT = path.join(__dirname, 'ai', 'claim_anomaly.py');
 const ANOMALY_MAX_CLAIMS = 5000;
 
 function runAnomaly(claims) {
   return new Promise((resolve, reject) => {
-    const py = spawn(PYTHON_BIN, ['-I', ANOMALY_SCRIPT]);
+    const py = spawn(PYTHON_BIN, [...PYTHON_ARGS, '-E', ANOMALY_SCRIPT]);
     let out = '';
     let err = '';
     const timer = setTimeout(() => { py.kill(); reject(new Error('Analisis melebihi 60 detik')); }, 60000);
     py.stdout.on('data', d => { out += d; });
     py.stderr.on('data', d => { err += d; });
-    py.on('error', e => { clearTimeout(timer); reject(new Error(`Python tidak bisa dijalankan (${PYTHON_BIN}): ${e.message}`)); });
+    py.on('error', e => {
+      clearTimeout(timer);
+      reject(new Error(
+        `Python tidak bisa dijalankan (${PYTHON_BIN}). ` +
+        'Instal Python 3.10+ beserta launcher-nya, atau atur PYTHON_BIN ke executable Python. ' +
+        `Detail: ${e.message}`
+      ));
+    });
     py.on('close', code => {
       clearTimeout(timer);
       if (code !== 0) return reject(new Error(err.trim().split('\n').pop() || `Python exit ${code}`));
