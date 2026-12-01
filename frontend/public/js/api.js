@@ -18,6 +18,8 @@ const OpenIMISApi = (function () {
   let refreshToken = localStorage.getItem(REFRESH_KEY) || null;
   let currentUser = safeParse(localStorage.getItem(USER_KEY));
   let lastOperation = null;
+  let csrfToken = null;
+  let csrfInFlight = null;
 
   // Demo credentials, kept only so the sandbox can silently re-login when the
   // short-lived JWT expires mid-session. Stored in localStorage purely because
@@ -79,6 +81,34 @@ const OpenIMISApi = (function () {
 
   function isAuthError(message) {
     return AUTH_ERROR.test(String(message || ''));
+  }
+
+  function isCsrfError(message) {
+    return /'csrftoken'|CSRF token missing or incorrect/i.test(String(message || ''));
+  }
+
+  async function ensureCsrfToken() {
+    if (csrfToken) return csrfToken;
+    if (csrfInFlight) return csrfInFlight;
+
+    csrfInFlight = (async () => {
+      const data = await graphql(
+        `mutation SandboxGetCsrfToken { getCsrfToken { csrfToken } }`,
+        {},
+        'Inisialisasi Token CSRF',
+        { skipCsrf: true, silent: true }
+      );
+      const value = data.getCsrfToken && data.getCsrfToken.csrfToken;
+      if (!value) throw new Error('OpenIMIS tidak mengembalikan token CSRF untuk sesi ini.');
+      csrfToken = value;
+      return csrfToken;
+    })();
+
+    try {
+      return await csrfInFlight;
+    } finally {
+      csrfInFlight = null;
+    }
   }
 
   /**
@@ -179,14 +209,17 @@ const OpenIMISApi = (function () {
     // Proactively renew a token that is about to expire.
     if (!options.skipAuth) {
       try { await ensureFreshToken(); } catch (e) { /* fall through, server will decide */ }
+      if (token && !options.skipCsrf) await ensureCsrfToken();
     }
 
     const attempt = async () => {
       let res;
       try {
+        const headers = authHeaders({}, options.skipAuth);
+        if (csrfToken && !options.skipCsrf) headers['X-CSRFToken'] = csrfToken;
         res = await fetch('/api/graphql', {
           method: 'POST',
-          headers: authHeaders({}, options.skipAuth),
+          headers,
           body: JSON.stringify(payload)
         });
       } catch (networkErr) {
@@ -213,7 +246,14 @@ const OpenIMISApi = (function () {
 
     // Reactive renewal: openIMIS answers HTTP 200 with an errors payload when
     // the JWT signature has expired, so inspect the messages too.
-    const firstMessages = (json.errors || []).map(e => e.message).join(' | ');
+    let firstMessages = (json.errors || []).map(e => e.message).join(' | ');
+    if (json.errors && json.errors.length && isCsrfError(firstMessages) && token && !options.skipCsrf) {
+      csrfToken = null;
+      await ensureCsrfToken();
+      ({ res, json } = await attempt());
+      firstMessages = (json.errors || []).map(e => e.message).join(' | ');
+    }
+
     const expired = json.errors && json.errors.length && isAuthError(firstMessages);
 
     if (expired && !options.skipAuth && credentials && credentials.username && !options._retried) {
@@ -263,11 +303,14 @@ const OpenIMISApi = (function () {
     lastOperation = { kind: 'fhir', method, path: cleanPath, data, title };
 
     try { await ensureFreshToken(); } catch (e) { /* server will decide */ }
+    if (token) await ensureCsrfToken();
 
     const attempt = async () => {
       const headers = { Accept: 'application/fhir+json, application/json' };
       if (data !== null) headers['Content-Type'] = 'application/fhir+json';
       if (token) headers['Authorization'] = `Bearer ${token}`;
+
+      if (csrfToken) headers['X-CSRFToken'] = csrfToken;
 
       const opts = { method, headers };
       if (data !== null && ['POST', 'PUT', 'PATCH'].includes(method)) {
@@ -342,6 +385,7 @@ const OpenIMISApi = (function () {
     `;
     const data = await graphql(query, { username, password }, 'Login (tokenAuth)', { skipAuth: true });
     token = data.tokenAuth.token;
+    csrfToken = null;
     // openIMIS 26.04's tokenAuth does not return a refreshToken.
     refreshToken = data.tokenAuth.refreshToken || null;
     localStorage.setItem(TOKEN_KEY, token);
@@ -390,6 +434,7 @@ const OpenIMISApi = (function () {
     refreshToken = null;
     currentUser = null;
     credentials = null;
+    csrfToken = null;
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(REFRESH_KEY);
     localStorage.removeItem(USER_KEY);
@@ -843,11 +888,10 @@ const OpenIMISApi = (function () {
           totalCount
           edges { node {
             id uuid status stage startDate enrollDate expiryDate
-            value balance
+            value
             product { id uuid code name lumpSum maxInstallments threshold ceiling deductible ceilingType }
             family { id uuid address headInsuree { id chfId lastName otherNames } }
             officer { id code lastName otherNames }
-            payer { id uuid name }
           } }
         }
       }
@@ -1051,7 +1095,6 @@ const OpenIMISApi = (function () {
             premiumAdult premiumChild
             deductible deductibleIp deductibleOp
             ceilingType ceilingInterpretation
-            maxInsuree
             dateFrom dateTo
           } }
         }
@@ -1063,18 +1106,25 @@ const OpenIMISApi = (function () {
 
   async function getProductByCode(code) {
     const query = `query SandboxProduct($code: String!) {
-      product(code: $code) {
-        id uuid code name lumpSum maxMembers maxInstallments threshold
-        insurancePeriod premiumAdult premiumChild
-        deductible deductibleIp deductibleOp
-        ceilingType ceilingInterpretation
-        dateFrom dateTo
-        productServices { id service { id code name price } }
-        productItems { id item { id code name price } }
+      products(first: 1, code: $code) {
+        edges { node {
+          id uuid code name lumpSum maxMembers maxInstallments threshold
+          insurancePeriod premiumAdult premiumChild
+          deductible deductibleIp deductibleOp
+          ceilingType ceilingInterpretation
+          dateFrom dateTo
+          services(first: 100) { edges { node { id service { id code name price } } } }
+          items(first: 100) { edges { node { id item { id code name price } } } }
+        } }
       }
     }`;
     const data = await graphql(query, { code }, 'Detail Produk');
-    return data.product;
+    const product = (data.products.edges[0] || {}).node || null;
+    if (product) {
+      product.services = (product.services.edges || []).map(edge => edge.node);
+      product.items = (product.items.edges || []).map(edge => edge.node);
+    }
+    return product;
   }
 
   async function validateProductCode(code) {
@@ -1742,7 +1792,6 @@ const OpenIMISApi = (function () {
             status priority category flags channel resolution
             dateOfIncident dueDate dateCreated dateUpdated
             reporterFirstName reporterLastName
-            accessLevel
           } }
         }
       }

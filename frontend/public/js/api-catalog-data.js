@@ -428,8 +428,8 @@ const ApiCatalog = (function () {
   policies(first: $first, orderBy: ["-startDate"]) {
     totalCount
     edges { node {
-      id uuid status startDate expiryDate value ceiling balance
-      product { code name }
+      id uuid status startDate expiryDate value
+      product { code name ceiling }
       family { headInsuree { chfId lastName } }
     } }
   }
@@ -545,13 +545,15 @@ const ApiCatalog = (function () {
     },
     {
       module: 'product', kind: 'query', name: 'product', status: 'ui',
-      signature: 'product(code: String, uuid: String, id: Int) -> ProductGQLType',
+      signature: 'products(code: String, first: Int) -> ProductConnection',
       note: 'Detail produk beserta daftar layanan/obat yang dijamin.',
       example: `query Product($code: String!) {
-  product(code: $code) {
-    id code name lumpSum maxInstallments threshold
-    productServices { id service { code name price } }
-    productItems { id item { code name price } }
+  products(code: $code, first: 1) {
+    edges { node {
+      id code name lumpSum maxInstallments threshold
+      services(first: 50) { edges { node { id service { code name price } } } }
+      items(first: 50) { edges { node { id item { code name price } } } }
+    } }
   }
 }`,
       variables: { code: '<product-code>' }

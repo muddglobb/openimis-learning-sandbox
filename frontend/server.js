@@ -21,7 +21,16 @@ app.use(express.static(path.join(__dirname, 'public')));
 function upstreamHeaders(req, extra = {}) {
   const headers = Object.assign({ 'User-Agent': 'sandbox-client' }, extra);
   if (req.headers.authorization) headers['Authorization'] = req.headers.authorization;
+  if (req.headers.cookie) headers['Cookie'] = req.headers.cookie;
+  if (req.headers['x-csrftoken']) headers['X-CSRFToken'] = req.headers['x-csrftoken'];
   return headers;
+}
+
+function forwardSetCookies(upstream, res) {
+  const cookies = typeof upstream.headers.getSetCookie === 'function'
+    ? upstream.headers.getSetCookie()
+    : [upstream.headers.get('set-cookie')].filter(Boolean);
+  if (cookies.length) res.setHeader('Set-Cookie', cookies);
 }
 
 async function fetchWithTimeout(url, options, timeoutMs = 30000) {
@@ -108,6 +117,7 @@ app.post('/api/graphql', async (req, res) => {
       body: JSON.stringify(payload)
     }, 45000);
 
+    forwardSetCookies(upstream, res);
     const text = await upstream.text();
     let json;
     try {
@@ -158,6 +168,7 @@ app.all('/api/fhir/*', async (req, res) => {
 
   try {
     const upstream = await fetchWithTimeout(targetUrl, options, 30000);
+    forwardSetCookies(upstream, res);
     const contentType = upstream.headers.get('content-type') || '';
     const text = await upstream.text();
 
@@ -232,19 +243,27 @@ app.get('/api/schema', async (req, res) => {
 // Anomaly detection (Python: aturan + IsolationForest)
 // ------------------------------------------------------------
 const { spawn } = require('child_process');
-const PYTHON_BIN = process.env.PYTHON_BIN || 'python3';
+const PYTHON_BIN = process.env.PYTHON_BIN || (process.platform === 'win32' ? 'py' : 'python3');
+const PYTHON_ARGS = !process.env.PYTHON_BIN && process.platform === 'win32' ? ['-3'] : [];
 const ANOMALY_SCRIPT = path.join(__dirname, 'ai', 'claim_anomaly.py');
 const ANOMALY_MAX_CLAIMS = 5000;
 
 function runAnomaly(claims) {
   return new Promise((resolve, reject) => {
-    const py = spawn(PYTHON_BIN, ['-I', ANOMALY_SCRIPT]);
+    const py = spawn(PYTHON_BIN, [...PYTHON_ARGS, '-E', ANOMALY_SCRIPT]);
     let out = '';
     let err = '';
     const timer = setTimeout(() => { py.kill(); reject(new Error('Analisis melebihi 60 detik')); }, 60000);
     py.stdout.on('data', d => { out += d; });
     py.stderr.on('data', d => { err += d; });
-    py.on('error', e => { clearTimeout(timer); reject(new Error(`Python tidak bisa dijalankan (${PYTHON_BIN}): ${e.message}`)); });
+    py.on('error', e => {
+      clearTimeout(timer);
+      reject(new Error(
+        `Python tidak bisa dijalankan (${PYTHON_BIN}). ` +
+        'Instal Python 3.10+ beserta launcher-nya, atau atur PYTHON_BIN ke executable Python. ' +
+        `Detail: ${e.message}`
+      ));
+    });
     py.on('close', code => {
       clearTimeout(timer);
       if (code !== 0) return reject(new Error(err.trim().split('\n').pop() || `Python exit ${code}`));

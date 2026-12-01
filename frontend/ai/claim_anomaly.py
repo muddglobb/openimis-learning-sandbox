@@ -69,12 +69,15 @@ def to_frame(claims):
             "chf": (c.get("insuree") or {}).get("chfId"),
             "icd": (c.get("icd") or {}).get("code") or "?",
             "hf": (c.get("healthFacility") or {}).get("code"),
-            "dari": pd.to_datetime(c.get("dateFrom"), errors="coerce"),
-            "sampai": pd.to_datetime(c.get("dateTo"), errors="coerce"),
+            "dari": c.get("dateFrom"),
+            "sampai": c.get("dateTo"),
             "claimed": num(c.get("claimed")), "approved": num(c.get("approved")),
             "n_lines": n_lines, "catalog": catalog, "asked": asked,
         })
-    return pd.DataFrame(rows)
+    df = pd.DataFrame(rows)
+    for column in ("dari", "sampai"):
+        df[column] = pd.to_datetime(df[column], errors="coerce", utc=True)
+    return df
 
 
 def robust_z(series, groups):
