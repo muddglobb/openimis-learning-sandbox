@@ -1,0 +1,310 @@
+\documentclass[conference]{IEEEtran}
+%\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\begin{document}
+
+\title{Deteksi Anomali Klaim JKN dengan Pendekatan Hibrida: Aturan Bisnis dan Isolation Forest}
+
+\author{\IEEEauthorblockN{1\textsuperscript{st} Given Name Surname}
+\IEEEauthorblockA{\textit{Departemen Ilmu Komputer dan Elektronika (DIKE)} \\
+\textit{Fakultas MIPA, Universitas Gadjah Mada}\\
+Yogyakarta, Indonesia \\
+email address or ORCID}
+\and
+\IEEEauthorblockN{2\textsuperscript{nd} Given Name Surname}
+\IEEEauthorblockA{\textit{Departemen Ilmu Komputer dan Elektronika (DIKE)} \\
+\textit{Fakultas MIPA, Universitas Gadjah Mada}\\
+Yogyakarta, Indonesia \\
+email address or ORCID}
+\and
+\IEEEauthorblockN{3\textsuperscript{rd} Given Name Surname}
+\IEEEauthorblockA{\textit{Departemen Ilmu Komputer dan Elektronika (DIKE)} \\
+\textit{Fakultas MIPA, Universitas Gadjah Mada}\\
+Yogyakarta, Indonesia \\
+email address or ORCID}
+}
+
+\maketitle
+
+\begin{abstract}
+Pendekatan hibrida berupa aturan bisnis dan Isolation Forest dapat menandai klaim JKN yang perlu diperiksa ulang, tetapi dalam uji kami aturanlah yang menangkap tagihan membengkak, bukan model. Proyek ini membangun detektor anomali untuk klaim rawat inap dan jalan tingkat lanjut (FKRTL) memakai 223.212 klaim dari Data Sampel BPJS Kesehatan 2015--2023. Fitur disusun sebagai rasio terhadap tarif INA-CBG dan skor-z robust per kelompok diagnosis, lalu dinilai dengan tiga aturan dan satu model Isolation Forest tanpa pengawasan. Pada uji dengan 50 klaim buatan yang tagihannya dikalikan 6, 3, dan 1,5 kali, aturan rasio tagihan inti menandai 50 dari 50 klaim di semua faktor dan hanya 7 klaim asli yang ikut tertandai. Isolation Forest hanya menemukan 1 sampai 3 dari 50 klaim buatan, dan nilai tambahnya belum terbukti, karena sebagian besar klaim lama rawat ekstrem yang disorotnya juga tertangkap aturan lama rawat. Pendekatan yang sama diadaptasi ke sandbox openIMIS dan berjalan pada 10 klaim demo, dengan 7 klaim tertandai. Hasil ini belum membuktikan kemampuan mendeteksi kecurangan sungguhan, karena tidak ada label kecurangan dan pengujian memakai anomali sintetis. Ambang aturan juga belum divalidasi pada data klaim nyata.
+\end{abstract}
+
+\begin{IEEEkeywords}
+deteksi anomali, klaim JKN, Isolation Forest, aturan bisnis, INA-CBG, openIMIS
+\end{IEEEkeywords}
+
+\section{Pendahuluan}
+
+\subsection{Latar belakang}
+Klaim fasilitas kesehatan rujukan tingkat lanjut (FKRTL) adalah komponen biaya terbesar dalam Jaminan Kesehatan Nasional, dan setiap klaim diperiksa sebelum dibayar. Pemeriksaan manual atas seluruh klaim tidak praktis, sehingga diperlukan penyaring awal yang menunjuk klaim yang paling layak dicek lebih dulu. Penyaring semacam ini harus menjelaskan alasannya, karena verifikator perlu tahu apa yang mencurigakan dari sebuah klaim.
+
+Proyek ini memiliki tiga pertanyaan: (1) mengembangkan model deteksi anomali dari data sampel BPJS Kesehatan yang dapat diterapkan pada sistem openJKN, (2) mengekstrak proses bisnis Mobile JKN dan P-Care lalu mereplikasinya, dan (3) menyinkronkan openJKN dengan openIMIS melalui API. Laporan ini hanya membahas pertanyaan pertama.
+
+\subsection{Rumusan masalah dan tujuan}
+Masalah yang diteliti: bagaimana menandai klaim FKRTL yang menyimpang tanpa adanya label kecurangan. Tujuannya ada tiga:
+\begin{enumerate}
+  \item Menyusun fitur klaim yang membandingkan setiap klaim dengan tarif INA-CBG dan dengan klaim sejenis.
+  \item Mengukur sejauh mana aturan bisnis dan Isolation Forest masing-masing menangkap anomali buatan.
+  \item Memasang pendekatan tersebut pada simulasi klaim di openIMIS dan menilai hasilnya secara jujur.
+\end{enumerate}
+
+\subsection{Ruang lingkup}
+Data yang dipakai adalah tabel klaim FKRTL dari Data Sampel BPJS Kesehatan 2015--2023 (edisi reguler 2024). Tabel kepesertaan, FKTP, dan diagnosis sekunder tidak dimodelkan. Proyek tidak mengklaim mendeteksi kecurangan, melainkan menyusun daftar klaim yang perlu ditinjau.
+
+%------------------------------------------------------------
+\section{Metode}
+
+\subsection{Data}
+Data berasal dari tabel klaim FKRTL pada Data Sampel BPJS Kesehatan 2015--2023 edisi reguler 2024 \cite{b1} (berkas Stata, 548 MB). Berkas dibaca per potongan 200.000 baris, lalu 15\% baris diambil acak dari tiap potongan (seed 42). Hasilnya 223.212 klaim dengan 14 kolom. Pembersihan membuang ID klaim ganda serta klaim tanpa tagihan, tarif, atau kode INA-CBG yang valid, dan seluruh 223.212 klaim lolos.
+
+Sebaran biaya sangat miring: median tarif dan tagihan Rp\,198.800, rata-rata tagihan Rp\,925.421, dan maksimum Rp\,220.138.400. Kolom data klaim yang digunakan dirangkum pada Tabel~\ref{tab1}.
+
+\begin{table}[htbp]
+\caption{Kolom data klaim yang dipakai}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|p{1.0in}|p{1.1in}|p{0.9in}|}
+\hline
+\textbf{Kolom} & \textbf{Isi} & \textbf{Dipakai sebagai} \\
+\hline
+FKL02 & ID klaim & kunci \\
+\hline
+FKL03, FKL04 & tanggal masuk dan pulang & lama rawat \\
+\hline
+FKL19 & kode INA-CBG & kelompok pembanding \\
+\hline
+FKL32 & tarif INA-CBG & pembagi rasio \\
+\hline
+FKL34, FKL37, FKL40, FKL43, FKL46 & tarif khusus (SA, SP, RR, SI, SD) & koreksi tarif \\
+\hline
+FKL47 & jumlah tagihan & pembilang rasio \\
+\hline
+FKL48 & jumlah yang disetujui & rasio verifikasi \\
+\hline
+\end{tabular}
+\label{tab1}
+\end{center}
+\end{table}
+
+\subsection{Fitur}
+Fitur dibuat relatif, bukan absolut, supaya klaim mahal yang wajar tidak ikut tertandai. Lama rawat dihitung sebagai tanggal pulang dikurangi tanggal masuk, dalam hari. Statistik pembanding (median dan MAD per kode INA-CBG) dihitung sekali dari data latih lalu disimpan, sehingga klaim baru dinilai terhadap acuan yang sama. Daftar fitur yang dipakai disajikan pada Tabel~\ref{tab2}.
+
+\begin{table}[htbp]
+\caption{Fitur yang dipakai}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|p{0.8in}|p{1.4in}|p{0.9in}|}
+\hline
+\textbf{Fitur} & \textbf{Perhitungan} & \textbf{Makna} \\
+\hline
+\texttt{rasio\_tagih} & FKL47 dibagi (FKL32 + tarif khusus), dibatasi 0--20 & tagihan dibanding tarif total \\
+\hline
+\texttt{rasio\_inti} & (FKL47 $-$ tarif khusus) dibagi FKL32, dibatasi 0--20 & tagihan inti dibanding tarif dasar \\
+\hline
+\texttt{rasio\_verif} & FKL48 dibagi FKL47, dibatasi 0--2 & bagian tagihan yang disetujui \\
+\hline
+\texttt{z\_los\_pos} & skor-z robust lama rawat per kode INA-CBG, sisi positif saja & lama rawat dibanding klaim sejenis \\
+\hline
+\end{tabular}
+\label{tab2}
+\end{center}
+\end{table}
+
+Skor-z robust memakai median dan MAD dikali 1,4826 \cite{b2}:
+\begin{equation}
+z = \frac{x - \operatorname{median}(x)}{1{,}4826 \cdot \operatorname{MAD}(x)}
+\end{equation}
+Kelompok dengan kurang dari 20 klaim diberi nilai 0, dan nilai dipotong pada rentang $-30$ sampai $30$.
+
+\subsection{Aturan bisnis}
+Tiga aturan menandai klaim secara langsung dan memberi alasan yang mudah dibaca verifikator, sebagaimana tercantum pada Tabel~\ref{tab3}.
+
+\begin{table}[htbp]
+\caption{Aturan bisnis}
+\begin{center}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Aturan} & \textbf{Kondisi} \\
+\hline
+\texttt{flag\_tagihan} & \texttt{rasio\_inti} lebih dari 1,2 \\
+\hline
+\texttt{flag\_koreksi} & \texttt{rasio\_verif} kurang dari 0,8 \\
+\hline
+\texttt{flag\_lama} & \texttt{z\_los\_pos} lebih dari 5 \\
+\hline
+\end{tabular}
+\label{tab3}
+\end{center}
+\end{table}
+
+Ambang ditetapkan secara heuristik dan belum divalidasi pada data klaim nyata.
+
+\subsection{Model}
+Empat fitur (\texttt{rasio\_tagih}, \texttt{rasio\_inti}, \texttt{rasio\_verif}, \texttt{z\_los\_pos}) diskalakan dengan \texttt{RobustScaler}, lalu dilatih ke Isolation Forest \cite{b3} dari scikit-learn \cite{b4}: 300 pohon, \texttt{contamination} 0,01, \texttt{random\_state} 42. Parameter \texttt{max\_samples} dinaikkan dari bawaan 256 menjadi 50.000. Pada nilai bawaan, fitur yang hampir konstan (rasio mendekati 1,0) hampir tidak pernah dipakai memisahkan data, sehingga tagihan membengkak terlewat dalam simulasi.
+
+Skor anomali adalah negatif dari \texttt{score\_samples}, dan klaim dianggap tersorot model bila skornya sama dengan atau di atas persentil ke-99 skor data latih. Scaler, model, daftar fitur, statistik pembanding, ambang aturan, dan ambang skor disimpan dalam satu berkas \texttt{joblib}.
+
+\subsection{Uji anomali buatan}
+Karena tidak ada label kecurangan, kemampuan deteksi diuji dengan menyuntikkan anomali. Lima puluh klaim dipilih acak, lalu FKL47 dan FKL48 dikalikan faktor 6, 3, dan 1,5, yang meniru tagihan membengkak yang tetap lolos verifikasi. Dua ukuran dicatat: berapa dari 50 klaim itu masuk 200 skor tertinggi model, dan berapa yang ditandai aturan \texttt{rasio\_inti}.
+
+\subsection{Adaptasi ke openIMIS}
+openIMIS \cite{b5} tidak memiliki tarif INA-CBG, sehingga fitur dipetakan ke padanan terdekat dan tidak identik dengan model BPJS (Tabel~\ref{tab4}).
+
+\begin{table}[htbp]
+\caption{Pemetaan konsep data BPJS ke openIMIS}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|p{1.3in}|p{1.8in}|}
+\hline
+\textbf{Konsep pada data BPJS} & \textbf{Padanan di openIMIS} \\
+\hline
+tarif INA-CBG (FKL32) & jumlah (kuantitas $\times$ harga katalog) item dan tindakan pada klaim \\
+\hline
+kode INA-CBG sebagai pembanding & kode diagnosis ICD \\
+\hline
+tagihan (FKL47) & jumlah diklaim \\
+\hline
+disetujui (FKL48) & jumlah disetujui, hanya klaim berstatus 8 atau 16 \\
+\hline
+lama rawat & tanggal selesai dikurangi tanggal mulai \\
+\hline
+\end{tabular}
+\label{tab4}
+\end{center}
+\end{table}
+
+Enam sinyal dipakai: tagihan lebih dari 1,2 kali harga katalog, disetujui kurang dari 0,8 kali diklaim, biaya outlier per ICD (skor-z lebih dari 5), lama rawat outlier per ICD, klaim ganda (peserta dan ICD sama dengan tanggal mulai berselisih 7 hari atau kurang), dan Isolation Forest. Model dilatih ulang pada setiap analisis dari klaim yang dikirim (300 pohon, \texttt{contamination} 0,05, \texttt{max\_samples} $\min(N, 50.000)$, dengan \texttt{RobustScaler}) dan hanya berjalan bila ada minimal 30 klaim. Fitur yang dimasukkan ke Isolation Forest di openIMIS adalah \texttt{log\_claimed}, \texttt{rasio\_katalog}, \texttt{rasio\_verif}, \texttt{los}, \texttt{n\_lines}, dan \texttt{z\_biaya}. Klaim tanpa rincian katalog atau belum berstatus 8 atau 16 tidak memicu aturan rasio terkait dan diisi nilai netral 1,0 pada masukan model. Kelompok ICD dengan kurang dari 8 klaim memakai statistik seluruh data.
+
+Implementasi berupa skrip Python yang dipanggil server Node.js sandbox, dan hasilnya ditampilkan pada halaman Deteksi Anomali Klaim.
+
+%------------------------------------------------------------
+\section{Hasil}
+
+\subsection{Penandaan pada data BPJS}
+Pada 223.212 klaim, tiga aturan menandai sedikit klaim: 7 klaim untuk \texttt{flag\_tagihan}, 60 untuk \texttt{flag\_koreksi}, dan 181 untuk \texttt{flag\_lama}. Dari 200 klaim dengan skor model tertinggi, 7 klaim memenuhi lama rawat ekstrem sekaligus tagihan di atas tarif, 85 hanya lama rawat ekstrem, dan 108 lainnya tanpa alasan aturan.
+
+Lima klaim teratas semuanya berkode INA-CBG F-4-10-I (rawat inap) dengan lama rawat 141 sampai 188 hari dan tagihan inti 1,7 sampai 3,5 kali tarif. Contohnya, tarif Rp\,3.986.800 ditagih Rp\,27.211.600 untuk rawat 181 hari. Satu klaim lain (Q-5-31-0) ditagih Rp\,194.400 tetapi hanya disetujui Rp\,194, yang menunjukkan \texttt{rasio\_verif} menangkap selisih ekstrem antara tagihan dan persetujuan.
+
+Fitur disaring dalam tiga putaran. Versi awal memakai biaya absolut dan terutama menandai klaim mahal yang wajar. Skor-z biaya sempat menandai klaim Q-5-44-0 secara keliru, lalu diganti \texttt{rasio\_inti}. Statistik pembanding yang semula dihitung dari kumpulan yang sedang dinilai kini disimpan dari data latih.
+
+\subsection{Uji anomali buatan}
+Uji pertama, sebelum \texttt{max\_samples} dinaikkan dan sebelum aturan ditambahkan, menemukan 0 dari 50 klaim buatan pada semua faktor. Setelah penyesuaian, aturan menemukan seluruhnya sedangkan model hanya sedikit (Tabel~\ref{tab5}).
+
+\begin{table}[htbp]
+\caption{Hasil uji anomali buatan (50 klaim)}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{Faktor} & \textbf{Model (200} & \textbf{Aturan} & \textbf{Total ditandai} \\
+\textbf{pembesaran} & \textbf{teratas)} & \texttt{\textbf{rasio\_inti}} & \textbf{aturan} \\
+\hline
+$\times 6$ & 1 dari 50 & 50 dari 50 & 57 \\
+\hline
+$\times 3$ & 3 dari 50 & 50 dari 50 & 57 \\
+\hline
+$\times 1{,}5$ & 1 dari 50 & 50 dari 50 & 57 \\
+\hline
+\end{tabular}
+\label{tab5}
+\end{center}
+\end{table}
+
+Total 57 terdiri atas 50 klaim buatan dan 7 klaim asli yang sudah tertandai sebelum penyuntikan. Berarti aturan tagihan hanya menimbulkan 7 penandaan pada 223.212 klaim asli.
+
+Model akhir disimpan dalam satu berkas \texttt{joblib}. Uji cepat pada 1.000 klaim pertama menandai 9 klaim (0,9\%).
+
+\subsection{Hasil di openIMIS}
+Pada uji sintetis buatan sendiri (302 klaim, dengan 13 klaim bermasalah yang disuntikkan: 10 tagihan dikali tiga, 1 lama rawat 90 hari, 2 klaim ganda), skrip menemukan 13 dari 13 dan menandai 18 klaim.
+
+Pada sandbox openIMIS yang sebenarnya, tersedia 10 klaim demo. Tujuh di antaranya tertandai (Tabel~\ref{tab6}), dan model tidak dijalankan karena jumlah klaim di bawah 30.
+
+\begin{table}[htbp]
+\caption{Klaim demo openIMIS yang tertandai}
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{|l|l|l|l|p{1.05in}|}
+\hline
+\textbf{Kode klaim} & \textbf{ICD} & \textbf{Diklaim} & \textbf{Disetujui} & \textbf{Alasan} \\
+\hline
+CIA06601 & A080 & Rp\,11.410 & Rp\,7.900 & \texttt{DIKOREKSI\_\allowbreak PENJAMIN\_\allowbreak BANYAK} \\
+\hline
+UPDH0009 & A031 & Rp\,21.010 & Rp\,10 & \texttt{KLAIM\_GANDA} \\
+\hline
+UPDH0002 & A031 & Rp\,21.010 & Rp\,10 & \texttt{KLAIM\_GANDA} \\
+\hline
+CIG00001 & A0104 & Rp\,2.870 & - & \texttt{KLAIM\_GANDA} \\
+\hline
+UPDH0001 & A047 & Rp\,21.690 & Rp\,21.000 & \texttt{TAGIHAN\_\allowbreak DI\_\allowbreak ATAS\_\allowbreak HARGA\_\allowbreak KATALOG} \\
+\hline
+CIA00001 & A0104 & Rp\,11.810 & - & \texttt{TAGIHAN\_\allowbreak DI\_\allowbreak ATAS\_\allowbreak HARGA\_\allowbreak KATALOG}; \texttt{KLAIM\_GANDA} \\
+\hline
+JADH0001 & A5217 & Rp\,410 & - & \texttt{DIKOREKSI\_\allowbreak PENJAMIN\_\allowbreak BANYAK} \\
+\hline
+\end{tabular}
+\label{tab6}
+\end{center}
+\end{table}
+
+Delapan alasan muncul pada tujuh klaim: klaim ganda 4, tagihan di atas katalog 2, dan dikoreksi penjamin 2.
+
+\section{Pembahasan}
+
+\subsection{Aturan menangkap tagihan, model belum terbukti menambah nilai}
+Temuan utama adalah selisih antara aturan (50 dari 50) dan model (1 sampai 3 dari 50) pada klaim buatan. Hasil aturan ini perlu dibaca hati-hati: aturan \texttt{rasio\_inti} dirancang untuk sinyal yang sama dengan yang disuntikkan, sehingga 50 dari 50 hampir pasti. Faktor 1,5 masih di atas ambang 1,2, sedangkan pembesaran 1,1 kali akan lolos.
+
+Kelemahan model pada tagihan membengkak punya penyebab yang terlihat. Hampir semua klaim ditagih persis sebesar tarif, sehingga \texttt{rasio\_tagih}, \texttt{rasio\_inti}, dan \texttt{rasio\_verif} bernilai sekitar 1,0 pada mayoritas data. Pada nilai bawaan \texttt{max\_samples} (256), fitur seperti ini hampir tidak pernah dipakai memisahkan data, dan menaikkannya ke 50.000 hanya memperbaiki sedikit. Dugaan kami, sisa 200 skor tertinggi diisi klaim lama rawat ekstrem yang skornya lebih tinggi daripada klaim tagihan buatan, tetapi dugaan ini belum diuji.
+
+Nilai tambah model sendiri belum terbukti. Dari 200 klaim teratasnya, 85 klaim adalah lama rawat ekstrem yang juga sudah tertangkap \texttt{flag\_lama}. Sisa 108 klaim tanpa alasan aturan belum diperiksa, jadi tidak diketahui apakah itu temuan bermakna atau sekadar ekor sebaran.
+
+\subsection{Keterbatasan}
+\begin{enumerate}
+  \item \textbf{Tidak ada label.} Seluruh ukuran kinerja berasal dari anomali buatan. Anomali statistik tidak sama dengan kecurangan: lama rawat 180 hari atau tagihan tinggi dapat berupa kasus klinis nyata.
+  \item \textbf{Sampel dan ambang.} Analisis memakai 15\% baris per potongan dari data sampel, dan ambang 1,2, 0,8, serta 5 ditetapkan heuristik. Jumlah klaim yang ditandai (7, 60, dan 181) belum dikonfirmasi benar atau salah.
+  \item \textbf{Adaptasi ke openIMIS.} Padanan tarif dan diagnosis berbeda dari data BPJS, datanya hanya 10 klaim demo, dan model tidak berjalan karena kurang dari 30 klaim. Tujuh klaim yang tertandai terutama mencerminkan klaim ganda pada data demo, bukan kecurangan. Aturan tagihan di atas katalog juga bergantung pada rincian item dan tindakan klaim, sementara README sandbox mencatat bahwa openIMIS 26.04 tidak dapat menyimpan klaim dengan rincian.
+  \item \textbf{Model per analisis.} Di openIMIS model dilatih ulang pada setiap analisis, sehingga hasilnya dapat berubah menurut kumpulan klaim yang dikirim dan tidak divalidasi.
+  \item \textbf{Privasi.} Data sampel BPJS berupa data kesehatan yang telah dipseudonimkan. Penerapan pada data peserta sesungguhnya perlu mengikuti UU No.\ 27 Tahun 2022 tentang Pelindungan Data Pribadi \cite{b6}.
+\end{enumerate}
+
+\subsection{Implikasi penggunaan}
+Keluaran sistem layak dipakai sebagai urutan prioritas peninjauan oleh verifikator, bukan sebagai keputusan menolak klaim. Setiap penandaan disertai alasan teks supaya dapat dicek manusia. Aturan tetap menjadi lapisan utama, dan model dipertahankan sebagai penyaring tambahan sampai terbukti menambah temuan.
+
+%------------------------------------------------------------
+\section{Kesimpulan dan saran}
+Detektor hibrida menghasilkan daftar klaim berprioritas lengkap dengan alasannya, dan aturan tagihan inti lebih dari 1,2 kali tarif menandai 50 dari 50 klaim buatan dengan hanya 7 penandaan pada klaim asli. Isolation Forest menemukan 1 sampai 3 dari 50 klaim yang sama, dan nilai tambahnya belum terbukti. Adaptasi ke openIMIS berjalan pada 10 klaim demo dengan 7 klaim tertandai, tetapi belum divalidasi.
+
+Saran untuk tahap berikutnya:
+\begin{enumerate}
+  \item Kumpulkan hasil verifikasi klaim nyata sebagai label, supaya presisi dan recall dapat diukur, bukan hanya uji buatan.
+  \item Minta verifikator memeriksa sampel dari 108 klaim yang hanya dipilih model, untuk menilai apakah model menemukan sesuatu yang berarti.
+  \item Uji sensitivitas ambang, termasuk pembesaran tagihan 1,1 kali, dan catat kompromi antara jumlah penandaan dan klaim yang terlewat.
+  \item Isi sandbox openIMIS dengan minimal 30 klaim agar model berjalan, lalu latih sekali dan simpan model itu alih-alih melatih ulang setiap analisis.
+\end{enumerate}
+
+%------------------------------------------------------------
+
+\begin{thebibliography}{00}
+\bibitem{b1} BPJS Kesehatan, ``Data Sampel BPJS Kesehatan 2015--2023,'' edisi reguler 2024.
+\bibitem{b2} P. J. Rousseeuw and C. Croux, ``Alternatives to the median absolute deviation,'' J. Amer. Statist. Assoc., vol. 88, no. 424, pp. 1273--1283, 1993.
+\bibitem{b3} F. T. Liu, K. M. Ting, and Z.-H. Zhou, ``Isolation forest,'' in Proc. 8th IEEE Int. Conf. Data Mining (ICDM), 2008, pp. 413--422.
+\bibitem{b4} F. Pedregosa et al., ``Scikit-learn: Machine learning in Python,'' J. Mach. Learn. Res., vol. 12, pp. 2825--2830, 2011.
+\bibitem{b5} openIMIS. [Online]. Available: https://openimis.org
+\bibitem{b6} Republik Indonesia, ``Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi,'' 2022.
+\end{thebibliography}
+% Catatan: rujukan ditulis dari ingatan, cek ulang tahun dan nomor halaman sebelum dikumpulkan.
+
+\end{document}

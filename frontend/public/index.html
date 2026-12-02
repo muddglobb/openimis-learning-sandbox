@@ -136,6 +136,9 @@
             <a href="#" data-tab="fhir" class="nav-tab flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-600 hover:bg-slate-50 transition">
               <i data-lucide="share-2" class="w-3.5 h-3.5 text-orange-600"></i><span>HL7 FHIR R4</span>
             </a>
+            <a href="#" data-tab="docs" class="nav-tab flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-600 hover:bg-slate-50 transition">
+              <i data-lucide="book-open" class="w-3.5 h-3.5 text-sky-600"></i><span>Dokumentasi</span>
+            </a>
           </nav>
         </div>
 
@@ -1454,6 +1457,136 @@ Pengaduan               -> Pengaduan            -> createTicket</pre>
               <div id="fhir-meta" class="flex gap-1"></div>
             </div>
             <pre id="fhir-json-viewer" class="text-slate-300 text-[10px] font-mono max-h-[28rem] overflow-auto whitespace-pre">Memuat data FHIR...</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- 16. DOKUMENTASI -->
+      <section id="view-docs" class="view-section hidden space-y-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-start justify-between gap-4 mb-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-800">Dokumentasi Sandbox &amp; API</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Panduan penggunaan seluruh fitur UI, endpoint API backend, serta konfigurasi deteksi anomali klaim.</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 text-[10px] font-semibold border border-sky-200">OpenIMIS 26.04</span>
+          </div>
+
+          <!-- 1. Arsitektur -->
+          <div class="mb-5">
+            <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">1. Ringkasan &amp; Arsitektur Sistem</h3>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-2.5 text-[11px]">
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <p class="font-semibold text-slate-800">Frontend SPA</p>
+                <p class="text-slate-500 mt-0.5"><code class="text-[10px]">frontend/public/</code> — Antarmuka simulasi, manajemen data, dan deteksi anomali.</p>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <p class="font-semibold text-slate-800">Node.js Proxy</p>
+                <p class="text-slate-500 mt-0.5"><code class="text-[10px]">frontend/server.js</code> — Menyajikan UI, proxy GraphQL, dan memanggil skrip AI.</p>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <p class="font-semibold text-slate-800">Backend openIMIS</p>
+                <p class="text-slate-500 mt-0.5">Menyediakan API GraphQL &amp; HL7 FHIR R4 untuk data peserta, faskes, dan klaim.</p>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <p class="font-semibold text-slate-800">AI Anomali Klaim</p>
+                <p class="text-slate-500 mt-0.5"><code class="text-[10px]">ai/claim_anomaly.py</code> — Aturan bisnis + Isolation Forest (scikit-learn).</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Panduan Fitur UI -->
+          <div class="mb-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider">2. Panduan Penggunaan Fitur UI</h3>
+              <button type="button" onclick="document.querySelector('[data-tab=api-catalog]').click()" class="text-[11px] font-semibold text-sky-600 hover:text-sky-700 underline">
+                Buka Katalog API OpenIMIS 26.04 &rarr;
+              </button>
+            </div>
+
+            <!-- 2a. Simulasi RS -->
+            <div class="p-3.5 rounded-lg border border-slate-200 space-y-1.5 text-[11px]">
+              <p class="font-semibold text-slate-800">A. Simulasi Alur Rumah Sakit &amp; Klaim Asuransi</p>
+              <p class="text-slate-500">Menjalankan alur pelayanan FKRTL hingga pengajuan klaim ke openIMIS dalam 5 langkah berurutan:</p>
+              <ol class="list-decimal pl-4 text-slate-600 space-y-1">
+                <li><strong>Langkah 1 — Verifikasi Kepesertaan:</strong> Masukkan nomor peserta (<code class="text-[10px]">CHF ID</code>) lalu klik cek kepesertaan untuk memastikan polis aktif sebelum lanjut ke langkah berikutnya.</li>
+                <li><strong>Langkah 2 — Pemeriksaan &amp; Diagnosis:</strong> Pilih faskes, tanggal pelayanan, dan kode diagnosis ICD-10 utama.</li>
+                <li><strong>Langkah 3 — Tindakan &amp; Obat (Billing):</strong> Tambahkan item obat/tindakan medis beserta kuantitas untuk menghitung total tagihan.</li>
+                <li><strong>Langkah 4 — Pengajuan Klaim:</strong> Tinjau ringkasan biaya lalu kirim klaim (<code class="text-[10px]">createClaim</code>) ke backend openIMIS.</li>
+                <li><strong>Langkah 5 — Verifikasi &amp; Status Klaim:</strong> Lihat detail klaim yang terbentuk, status verifikasi, dan nominal yang disetujui.</li>
+              </ol>
+            </div>
+
+            <!-- 2b. Mobile JKN -->
+            <div class="p-3.5 rounded-lg border border-slate-200 space-y-1.5 text-[11px]">
+              <p class="font-semibold text-slate-800">B. Mobile JKN — Alur Layanan Peserta</p>
+              <p class="text-slate-500">Mereplikasi layanan mandiri peserta JKN yang tersinkron dengan data peserta dan polis openIMIS:</p>
+              <ol class="list-decimal pl-4 text-slate-600 space-y-1">
+                <li><strong>Login Peserta:</strong> Masukkan nomor kartu/CHF ID peserta untuk memuat profil dan status kepesertaan.</li>
+                <li><strong>Cek Status Kepesertaan &amp; Polis:</strong> Menampilkan kelas layanan, faskes tingkat pertama terdaftar, dan masa berlaku polis.</li>
+                <li><strong>Pendaftaran Antrean Faskes:</strong> Pilih poli tujuan, tanggal kunjungan, dan keluhan untuk mendapatkan nomor antrean.</li>
+                <li><strong>Riwayat Pelayanan &amp; Pengaduan:</strong> Melihat riwayat klaim/kunjungan peserta atau mengirim tiket pengaduan.</li>
+              </ol>
+            </div>
+
+            <!-- 2c. P-Care -->
+            <div class="p-3.5 rounded-lg border border-slate-200 space-y-1.5 text-[11px]">
+              <p class="font-semibold text-slate-800">C. P-Care — Alur Pelayanan FKTP (Puskesmas / Klinik)</p>
+              <p class="text-slate-500">Simulasi 9 langkah pelayanan primer di FKTP:</p>
+              <ol class="list-decimal pl-4 text-slate-600 space-y-1">
+                <li><strong>Langkah 1–2 (Pilih FKTP &amp; Cari Peserta):</strong> Tentukan faskes FKTP aktif dan cari peserta berdasarkan CHF ID.</li>
+                <li><strong>Langkah 3–4 (Pendaftaran &amp; Anamnesis):</strong> Catat tanggal kunjungan, keluhan utama, serta tanda vital (tekanan darah, suhu, berat/tinggi).</li>
+                <li><strong>Langkah 5–7 (Diagnosis, Terapi &amp; Tindakan):</strong> Pilih diagnosis ICD-10, tambahkan resep obat, dan catat tindakan medis FKTP.</li>
+                <li><strong>Langkah 8–9 (Rujukan FKTL &amp; Simpan Klaim):</strong> Buat rujukan ke rumah sakit jika diperlukan, lalu simpan dan kirim data pelayanan/klaim ke openIMIS.</li>
+              </ol>
+            </div>
+
+            <!-- 2d. Menu Lainnya -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px]">
+              <div class="p-3.5 rounded-lg border border-slate-200 space-y-1.5">
+                <p class="font-semibold text-slate-800">D. Arsitektur, Data Master &amp; Operasional</p>
+                <ul class="list-disc pl-4 text-slate-600 space-y-1">
+                  <li><strong>Arsitektur:</strong> Diagram alur integrasi openJKN, Mobile JKN, P-Care, dan openIMIS.</li>
+                  <li><strong>Peserta, Keluarga, Layanan, Daftar Harga, Faskes:</strong> Menjelajahi dan mencari data master langsung dari GraphQL openIMIS.</li>
+                  <li><strong>Klaim, Polis, Keuangan, Tiket:</strong> Memantau daftar klaim, status polis aktif, ringkasan pembayaran, dan tiket pengaduan.</li>
+                  <li><strong>GraphQL Playground, Katalog API, HL7 FHIR R4:</strong> Menguji query/mutation GraphQL, melihat referensi lengkap API OpenIMIS 26.04, dan memeriksa resource FHIR.</li>
+                </ul>
+              </div>
+              <div class="p-3.5 rounded-lg border border-slate-200 space-y-1.5">
+                <p class="font-semibold text-slate-800">E. Deteksi Anomali Klaim (6 Kode Alasan)</p>
+                <p class="text-slate-500">Klik <em>Analisis Anomali</em> untuk mengirim daftar klaim ke <code class="text-[10px]">ai/claim_anomaly.py</code>. Klaim yang ditandai memiliki skor dan alasan:</p>
+                <ul class="list-disc pl-4 text-slate-600 space-y-1">
+                  <li><code class="text-[10px] bg-slate-100 px-1 rounded">TAGIHAN_DI_ATAS_HARGA_KATALOG</code> — Tagihan &gt; 1,2&times; total harga katalog item/tindakan.</li>
+                  <li><code class="text-[10px] bg-slate-100 px-1 rounded">DIKOREKSI_PENJAMIN_BANYAK</code> — Jumlah disetujui &lt; 0,8&times; jumlah diklaim (status 8/16).</li>
+                  <li><code class="text-[10px] bg-slate-100 px-1 rounded">BIAYA_OUTLIER_DIAGNOSA</code> — Skor-z robust biaya log per ICD &gt; 5.</li>
+                  <li><code class="text-[10px] bg-slate-100 px-1 rounded">LAMA_RAWAT_EKSTREM</code> — Skor-z robust lama rawat per ICD &gt; 5.</li>
+                  <li><code class="text-[10px] bg-slate-100 px-1 rounded">KLAIM_GANDA</code> — Peserta &amp; ICD sama dengan selisih tanggal mulai &le; 7 hari.</li>
+                  <li><code class="text-[10px] bg-slate-100 px-1 rounded">POLA_ANEH_MODEL</code> — Ditandai oleh Isolation Forest (aktif jika klaim &ge; 30).</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Konfigurasi & Troubleshooting -->
+          <div>
+            <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">3. Konfigurasi, Keterbatasan &amp; Troubleshooting</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px] text-slate-600">
+              <div class="p-3 rounded-lg bg-amber-50/60 border border-amber-200">
+                <p class="font-semibold text-amber-900 mb-1">Parameter &amp; Keterbatasan</p>
+                <ul class="list-disc pl-4 space-y-1">
+                  <li>Ambang aturan dapat diubah pada konstanta <code class="text-[10px]">RULES</code> di <code class="text-[10px]">ai/claim_anomaly.py</code>.</li>
+                  <li><code class="text-[10px]">MIN_GROUP = 8</code> (minimal klaim per ICD untuk statistik grup) dan <code class="text-[10px]">MIN_MODEL = 30</code> (minimal klaim agar Isolation Forest berjalan).</li>
+                  <li>openIMIS 26.04 memiliki keterbatasan penyimpanan rincian item/tindakan pada klaim, sehingga <code class="text-[10px]">rasio_katalog</code> hanya aktif jika rincian tersedia.</li>
+                </ul>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <p class="font-semibold text-slate-800 mb-1">Troubleshooting Umum</p>
+                <ul class="list-disc pl-4 space-y-1">
+                  <li><strong>Koneksi backend gagal:</strong> Pastikan container openIMIS berjalan dan konfigurasi <code class="text-[10px]">.env</code> sudah benar, lalu cek <code class="text-[10px]">GET /api/health</code>.</li>
+                  <li><strong>Analisis anomali error:</strong> Pastikan Python 3 beserta <code class="text-[10px]">numpy</code>, <code class="text-[10px]">pandas</code>, dan <code class="text-[10px]">scikit-learn</code> terpasang di environment server.</li>
+                </ul>
+              </div>
+            </div>
           </div>
         </div>
       </section>
