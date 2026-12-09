@@ -1,0 +1,213 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 760" width="1120" height="760" role="img" aria-labelledby="uc-title uc-desc">
+  <title id="uc-title">Use Case Diagram — OpenIMIS Learning Sandbox</title>
+  <desc id="uc-desc">Diagram use case interaktif yang memetakan 5 aktor utama dan seluruh fitur fungsional pada OpenIMIS Learning Sandbox.</desc>
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; }
+      .title { font: 700 20px 'Segoe UI', system-ui, sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 12px 'Segoe UI', system-ui, sans-serif; fill: #475569; }
+      .boundary { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.8; stroke-dasharray: 8 5; rx: 20; }
+      .boundary-label { font: 700 13px 'Segoe UI', system-ui, sans-serif; fill: #334155; }
+      .group-box { rx: 12; stroke-width: 1.2; }
+      .group-title { font: 700 11px 'Segoe UI', system-ui, sans-serif; letter-spacing: 0.4px; }
+      .uc { cursor: pointer; transition: filter 0.18s ease; }
+      .uc:hover { filter: drop-shadow(0 4px 8px rgba(15,23,42,0.16)); }
+      .uc-ellipse { stroke-width: 1.4; }
+      .uc-text { font: 600 10.5px 'Segoe UI', system-ui, sans-serif; fill: #0f172a; text-anchor: middle; }
+      .actor-label { font: 700 11.5px 'Segoe UI', system-ui, sans-serif; fill: #0f172a; text-anchor: middle; }
+      .actor-sub { font: 400 9.5px 'Segoe UI', system-ui, sans-serif; fill: #64748b; text-anchor: middle; }
+      .actor-line { stroke: #1e293b; stroke-width: 2; fill: none; stroke-linecap: round; }
+      .link { stroke-width: 1.3; fill: none; opacity: 0.72; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1120" height="760" rx="18" />
+
+  <!-- Header -->
+  <text x="32" y="40" class="title">Use Case Diagram — OpenIMIS Learning Sandbox</text>
+  <text x="32" y="60" class="subtitle">Pemetaan peran aktor terhadap seluruh modul simulasi, operasional CRUD, AI audit klaim, dan developer tools</text>
+
+  <!-- System Boundary -->
+  <rect x="215" y="84" width="690" height="646" class="boundary" />
+  <text x="560" y="108" text-anchor="middle" class="boundary-label">OPENIMIS HOSPITAL &amp; INSURANCE LEARNING SANDBOX</text>
+
+  <!-- Group 1: Simulasi Bisnis -->
+  <rect x="235" y="124" width="650" height="128" class="group-box" fill="#f0f9ff" stroke="#bae6fd" />
+  <text x="250" y="143" class="group-title" fill="#0369a1">SIMULASI BISNIS (END-TO-END)</text>
+
+  <g class="uc">
+    <title>Menu Mobile JKN: Login peserta, cek status, manfaat, iuran, pindah FKTP, antrean, riwayat, pengaduan</title>
+    <ellipse cx="348" cy="186" rx="95" ry="25" class="uc-ellipse" fill="#ffffff" stroke="#059669" />
+    <text x="348" y="183" class="uc-text">Simulasi Mobile JKN</text>
+    <text x="348" y="197" class="actor-sub">(8 Tahap Peserta)</text>
+  </g>
+  <g class="uc">
+    <title>Menu P-Care FKTP: Login faskes, cari peserta, eligibilitas, kunjungan, tindakan, resep, rujukan, klaim</title>
+    <ellipse cx="560" cy="186" rx="95" ry="25" class="uc-ellipse" fill="#ffffff" stroke="#0d9488" />
+    <text x="560" y="183" class="uc-text">Simulasi P-Care FKTP</text>
+    <text x="560" y="197" class="actor-sub">(9 Tahap Primer)</text>
+  </g>
+  <g class="uc">
+    <title>Menu Alur Rumah Sakit E2E: Admisi, diagnosa ICD-10, billing, createClaim, submit &amp; processClaims</title>
+    <ellipse cx="772" cy="186" rx="95" ry="25" class="uc-ellipse" fill="#ffffff" stroke="#0284c7" />
+    <text x="772" y="183" class="uc-text">Simulasi Alur RS (E2E)</text>
+    <text x="772" y="197" class="actor-sub">(5 Tahap FKRTL)</text>
+  </g>
+
+  <!-- Group 2: Layanan RS / Master Data -->
+  <rect x="235" y="266" width="650" height="140" class="group-box" fill="#f0fdf4" stroke="#bbf7d0" />
+  <text x="250" y="285" class="group-title" fill="#15803d">LAYANAN RS &amp; MASTER DATA (CRUD)</text>
+
+  <g class="uc">
+    <title>CRUD Peserta (Insurees) &amp; Keluarga (KK), termasuk cek eligibilitas dan atur kepala keluarga</title>
+    <ellipse cx="355" cy="328" rx="102" ry="23" class="uc-ellipse" fill="#ffffff" stroke="#2563eb" />
+    <text x="355" y="332" class="uc-text">Kelola Peserta &amp; Keluarga</text>
+  </g>
+  <g class="uc">
+    <title>Diagnosa ICD-10, CRUD Obat/Alkes, CRUD Tindakan, dan Pricelist Medis</title>
+    <ellipse cx="570" cy="328" rx="96" ry="23" class="uc-ellipse" fill="#ffffff" stroke="#0d9488" />
+    <text x="570" y="332" class="uc-text">Katalog Medis &amp; Pricelist</text>
+  </g>
+  <g class="uc">
+    <title>CRUD Fasilitas Kesehatan (H/C/D) &amp; Wilayah Administratif (Region → Village)</title>
+    <ellipse cx="775" cy="328" rx="92" ry="23" class="uc-ellipse" fill="#ffffff" stroke="#0891b2" />
+    <text x="775" y="332" class="uc-text">Faskes &amp; Wilayah</text>
+  </g>
+  <g class="uc">
+    <title>Peta Konsep &amp; Arsitektur 4 pilar jaminan kesehatan openIMIS</title>
+    <ellipse cx="560" cy="378" rx="115" ry="20" class="uc-ellipse" fill="#ffffff" stroke="#6366f1" />
+    <text x="560" y="382" class="uc-text">Pelajari Peta Konsep OpenIMIS</text>
+  </g>
+
+  <!-- Group 3: Asuransi & Audit -->
+  <rect x="235" y="420" width="650" height="142" class="group-box" fill="#fefce8" stroke="#fde68a" />
+  <text x="250" y="439" class="group-title" fill="#a16207">ASURANSI, ADJUDIKASI &amp; AUDIT AI</text>
+
+  <g class="uc">
+    <title>Buat, filter, verifikasi (submitClaims), adjudikasi (processClaims), dan pantau status klaim 1/2/4/8/16</title>
+    <ellipse cx="355" cy="482" rx="102" ry="24" class="uc-ellipse" fill="#ffffff" stroke="#059669" />
+    <text x="355" y="486" class="uc-text">Klaim &amp; Adjudikasi</text>
+  </g>
+  <g class="uc">
+    <title>CRUD Produk Jaminan, Terbitkan/Perpanjang/Suspend Polis, dan Catat Iuran/Premi</title>
+    <ellipse cx="570" cy="482" rx="98" ry="24" class="uc-ellipse" fill="#ffffff" stroke="#d97706" />
+    <text x="570" y="486" class="uc-text">Produk, Polis &amp; Premi</text>
+  </g>
+  <g class="uc">
+    <title>Jalankan Deteksi Anomali Klaim (5 Aturan Bisnis + IsolationForest Python)</title>
+    <ellipse cx="775" cy="482" rx="94" ry="24" class="uc-ellipse" fill="#fff1f2" stroke="#dc2626" />
+    <text x="775" y="486" class="uc-text">Deteksi Anomali Klaim (AI)</text>
+  </g>
+  <g class="uc">
+    <title>Buat, komentari, selesaikan, dan buka ulang tiket pengaduan peserta (Grievance)</title>
+    <ellipse cx="462" cy="534" rx="108" ry="20" class="uc-ellipse" fill="#ffffff" stroke="#e11d48" />
+    <text x="462" y="538" class="uc-text">Kelola Tiket &amp; Pengaduan</text>
+  </g>
+
+  <!-- Group 4: Integrasi & API -->
+  <rect x="235" y="576" width="650" height="138" class="group-box" fill="#fdf2f8" stroke="#fbcfe8" />
+  <text x="250" y="595" class="group-title" fill="#be185d">INTEGRASI, API &amp; PEMBELAJARAN TEKNIS</text>
+
+  <g class="uc">
+    <title>Jalankan Query/Mutation, Variables JSON, Schema Browser, Simpan Query, dan Ekspor cURL</title>
+    <ellipse cx="355" cy="638" rx="102" ry="23" class="uc-ellipse" fill="#ffffff" stroke="#db2777" />
+    <text x="355" y="642" class="uc-text">GraphQL Playground</text>
+  </g>
+  <g class="uc">
+    <title>Jelajahi 160 operasi GraphQL &amp; 34 resource FHIR, lalu uji langsung</title>
+    <ellipse cx="565" cy="638" rx="92" ry="23" class="uc-ellipse" fill="#ffffff" stroke="#ea580c" />
+    <text x="565" y="642" class="uc-text">Katalog API &amp; FHIR R4</text>
+  </g>
+  <g class="uc">
+    <title>Pop-up 8 tab Cara Kerja GraphQL, Drawer Inspeksi API + JWT, dan Lihat GraphQL</title>
+    <ellipse cx="772" cy="638" rx="96" ry="23" class="uc-ellipse" fill="#ffffff" stroke="#4f46e5" />
+    <text x="772" y="642" class="uc-text">Inspeksi API &amp; Edukasi</text>
+  </g>
+  <g class="uc">
+    <title>Uji otomatis lewat CLI: smoke-test, ui-test, validate-graphql, schema-contract, e2e-lifecycle</title>
+    <ellipse cx="565" cy="688" rx="130" ry="18" class="uc-ellipse" fill="#ffffff" stroke="#475569" />
+    <text x="565" y="692" class="uc-text">Verifikasi CLI &amp; Kontrak Skema</text>
+  </g>
+
+  <!-- ACTORS LEFT -->
+  <!-- Actor 1: Peserta -->
+  <g transform="translate(88, 170)">
+    <circle cx="0" cy="-22" r="13" class="actor-line" />
+    <line x1="0" y1="-9" x2="0" y2="20" class="actor-line" />
+    <line x1="-18" y1="2" x2="18" y2="2" class="actor-line" />
+    <line x1="0" y1="20" x2="-14" y2="42" class="actor-line" />
+    <line x1="0" y1="20" x2="14" y2="42" class="actor-line" />
+    <text x="0" y="60" class="actor-label">Peserta</text>
+    <text x="0" y="74" class="actor-sub">(Aktor Mobile JKN)</text>
+  </g>
+
+  <!-- Actor 2: Petugas FKTP -->
+  <g transform="translate(88, 360)">
+    <circle cx="0" cy="-22" r="13" class="actor-line" />
+    <line x1="0" y1="-9" x2="0" y2="20" class="actor-line" />
+    <line x1="-18" y1="2" x2="18" y2="2" class="actor-line" />
+    <line x1="0" y1="20" x2="-14" y2="42" class="actor-line" />
+    <line x1="0" y1="20" x2="14" y2="42" class="actor-line" />
+    <text x="0" y="60" class="actor-label">Petugas FKTP</text>
+    <text x="0" y="74" class="actor-sub">(Puskesmas / P-Care)</text>
+  </g>
+
+  <!-- Actor 3: Developer / Pelajar -->
+  <g transform="translate(88, 600)">
+    <circle cx="0" cy="-22" r="13" class="actor-line" />
+    <line x1="0" y1="-9" x2="0" y2="20" class="actor-line" />
+    <line x1="-18" y1="2" x2="18" y2="2" class="actor-line" />
+    <line x1="0" y1="20" x2="-14" y2="42" class="actor-line" />
+    <line x1="0" y1="20" x2="14" y2="42" class="actor-line" />
+    <text x="0" y="60" class="actor-label">Developer / Pelajar</text>
+    <text x="0" y="74" class="actor-sub">(Integrator &amp; QA)</text>
+  </g>
+
+  <!-- ACTORS RIGHT -->
+  <!-- Actor 4: Petugas RS -->
+  <g transform="translate(1022, 235)">
+    <circle cx="0" cy="-22" r="13" class="actor-line" />
+    <line x1="0" y1="-9" x2="0" y2="20" class="actor-line" />
+    <line x1="-18" y1="2" x2="18" y2="2" class="actor-line" />
+    <line x1="0" y1="20" x2="-14" y2="42" class="actor-line" />
+    <line x1="0" y1="20" x2="14" y2="42" class="actor-line" />
+    <text x="0" y="60" class="actor-label">Petugas RS</text>
+    <text x="0" y="74" class="actor-sub">(FKRTL / Admisi / Kasir)</text>
+  </g>
+
+  <!-- Actor 5: Penjamin & Auditor -->
+  <g transform="translate(1022, 505)">
+    <circle cx="0" cy="-22" r="13" class="actor-line" />
+    <line x1="0" y1="-9" x2="0" y2="20" class="actor-line" />
+    <line x1="-18" y1="2" x2="18" y2="2" class="actor-line" />
+    <line x1="0" y1="20" x2="-14" y2="42" class="actor-line" />
+    <line x1="0" y1="20" x2="14" y2="42" class="actor-line" />
+    <text x="0" y="60" class="actor-label">Penjamin &amp; Auditor</text>
+    <text x="0" y="74" class="actor-sub">(Admin Asuransi / SQA)</text>
+  </g>
+
+  <!-- CONNECTIONS -->
+  <!-- Peserta -->
+  <path d="M 110 176 L 253 186" class="link" stroke="#059669" />
+  <path d="M 110 194 L 185 534 L 354 534" class="link" stroke="#e11d48" />
+
+  <!-- Petugas FKTP -->
+  <path d="M 110 355 L 200 235 L 465 186" class="link" stroke="#0d9488" />
+  <path d="M 110 362 L 253 328" class="link" stroke="#2563eb" />
+  <path d="M 110 374 L 200 482 L 253 482" class="link" stroke="#059669" />
+
+  <!-- Developer -->
+  <path d="M 110 600 L 253 638" class="link" stroke="#db2777" />
+  <path d="M 110 612 L 205 688 L 435 688" class="link" stroke="#475569" />
+  <path d="M 110 584 L 195 378 L 445 378" class="link" stroke="#6366f1" />
+
+  <!-- Petugas RS -->
+  <path d="M 998 228 L 867 186" class="link" stroke="#0284c7" />
+  <path d="M 998 242 L 867 328" class="link" stroke="#0891b2" />
+  <path d="M 998 254 L 930 482 L 869 482" class="link" stroke="#059669" />
+
+  <!-- Penjamin & Auditor -->
+  <path d="M 998 492 L 869 482" class="link" stroke="#dc2626" />
+  <path d="M 998 504 L 936 534 L 570 534" class="link" stroke="#e11d48" />
+  <path d="M 998 518 L 930 638 L 868 638" class="link" stroke="#4f46e5" />
+</svg>

@@ -1,6 +1,7 @@
 **/.env
 .env.openSearch
 .env.cache
+.env.example
 .env.database
 openimis_env/*
 data/*

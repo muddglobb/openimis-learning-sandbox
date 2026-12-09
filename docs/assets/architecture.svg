@@ -1,0 +1,200 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 680" width="1120" height="680" role="img" aria-labelledby="arch-title arch-desc">
+  <title id="arch-title">Arsitektur Sistem OpenIMIS Learning Sandbox</title>
+  <desc id="arch-desc">Diagram arsitektur interaktif yang menggambarkan hubungan antara Browser SPA, Node.js Express Proxy, Python AI Anomaly Engine, dan tumpukan container Docker OpenIMIS 26.04.</desc>
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; }
+      .title { font: 700 20px 'Segoe UI', system-ui, sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 12px 'Segoe UI', system-ui, sans-serif; fill: #475569; }
+      .zone { rx: 16; ry: 16; stroke-width: 1.5; }
+      .zone-title { font: 700 13px 'Segoe UI', system-ui, sans-serif; letter-spacing: 0.4px; }
+      .card { rx: 10; ry: 10; stroke-width: 1.4; transition: filter 0.2s ease, transform 0.2s ease; cursor: pointer; }
+      .card:hover { filter: drop-shadow(0 6px 12px rgba(15, 23, 42, 0.14)); }
+      .card-title { font: 700 12.5px 'Segoe UI', system-ui, sans-serif; fill: #0f172a; }
+      .card-sub { font: 400 10.5px 'Segoe UI', system-ui, sans-serif; fill: #475569; }
+      .mono { font: 600 10px 'Cascadia Code', Consolas, monospace; }
+      .arrow { fill: none; stroke-width: 2; }
+      .arrow-label { font: 600 10px 'Segoe UI', system-ui, sans-serif; fill: #334155; }
+      .pill { rx: 9; ry: 9; }
+      .pill-text { font: 600 9.5px 'Segoe UI', system-ui, sans-serif; }
+    </style>
+    <marker id="arrow-sky" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" />
+    </marker>
+    <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+    </marker>
+    <marker id="arrow-rose" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#e11d48" />
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1120" height="680" rx="18" />
+
+  <!-- Header -->
+  <text x="32" y="42" class="title">Arsitektur Sistem — OpenIMIS Hospital &amp; Insurance Learning Sandbox</text>
+  <text x="32" y="62" class="subtitle">Aliran data end-to-end antara antarmuka pembelajaran SPA, Node.js Proxy, Python AI Anomali, dan Docker Stack OpenIMIS 26.04</text>
+
+  <!-- ZONE 1: CLIENT BROWSER -->
+  <rect x="28" y="88" width="290" height="560" class="zone" fill="#eff6ff" stroke="#93c5fd" />
+  <text x="46" y="114" class="zone-title" fill="#1d4ed8">1. BROWSER CLIENT (SPA)</text>
+  <text x="46" y="131" class="card-sub">http://localhost:3000 · Vanilla JS + Tailwind</text>
+
+  <g class="card">
+    <title>4 Simulator &amp; Pemahaman Konsep: Alur RS (5 tahap), Mobile JKN (8 tahap), P-Care (9 tahap), dan Peta Konsep</title>
+    <rect x="44" y="148" width="258" height="86" rx="10" fill="#ffffff" stroke="#3b82f6" />
+    <text x="58" y="170" class="card-title">Simulasi Bisnis (4 Menu)</text>
+    <text x="58" y="188" class="card-sub">• Alur Rumah Sakit E2E (5 Tahap)</text>
+    <text x="58" y="204" class="card-sub">• Mobile JKN (8 Tahap) &amp; P-Care (9 Tahap)</text>
+    <text x="58" y="220" class="card-sub">• Peta Konsep &amp; Arsitektur OpenIMIS</text>
+  </g>
+
+  <g class="card">
+    <title>Manajemen Master Data Rumah Sakit &amp; Asuransi (CRUD langsung ke GraphQL OpenIMIS)</title>
+    <rect x="44" y="248" width="258" height="96" rx="10" fill="#ffffff" stroke="#0d9488" />
+    <text x="58" y="270" class="card-title">Layanan RS &amp; Asuransi (10 Menu)</text>
+    <text x="58" y="288" class="card-sub">• Pasien, Keluarga (KK), Katalog Medis</text>
+    <text x="58" y="304" class="card-sub">• Pricelist, Faskes &amp; Wilayah</text>
+    <text x="58" y="320" class="card-sub">• Klaim, Produk/Polis, Premi, Tiket</text>
+    <text x="58" y="335" class="card-sub">• Deteksi Anomali Klaim (AI Hybrid)</text>
+  </g>
+
+  <g class="card">
+    <title>Alat bantu eksplorasi API dan pembelajaran GraphQL + HL7 FHIR R4</title>
+    <rect x="44" y="358" width="258" height="94" rx="10" fill="#ffffff" stroke="#ec4899" />
+    <text x="58" y="380" class="card-title">Integrasi &amp; Developer Tools (4 Menu)</text>
+    <text x="58" y="398" class="card-sub">• GraphQL Playground + Schema Browser</text>
+    <text x="58" y="414" class="card-sub">• Katalog API (160 GraphQL + 34 FHIR)</text>
+    <text x="58" y="430" class="card-sub">• HL7 FHIR R4 Explorer &amp; Dokumentasi</text>
+    <text x="58" y="445" class="card-sub">• Pop-up Edukasi &amp; Drawer Inspeksi API</text>
+  </g>
+
+  <g class="card">
+    <title>Klien API terpusat di frontend/public/js/api.js: kelola JWT, auto-refresh, CSRF, dan riwayat panggilan</title>
+    <rect x="44" y="468" width="258" height="162" rx="10" fill="#0f172a" stroke="#334155" />
+    <text x="58" y="492" class="card-title" fill="#f8fafc">OpenIMISApi Client Layer</text>
+    <text x="58" y="510" class="mono" fill="#38bdf8">frontend/public/js/api.js</text>
+    <text x="58" y="532" class="card-sub" fill="#cbd5e1">• Auto-login demo &amp; JWT Bearer</text>
+    <text x="58" y="550" class="card-sub" fill="#cbd5e1">• Auto-refresh proaktif (&lt; 120 detik)</text>
+    <text x="58" y="568" class="card-sub" fill="#cbd5e1">• Sinkronisasi X-CSRFToken &amp; Cookie</text>
+    <text x="58" y="586" class="card-sub" fill="#cbd5e1">• Relay Global ID → Integer (relayToId)</text>
+    <text x="58" y="604" class="card-sub" fill="#cbd5e1">• Rekam lastOperation &amp; API History</text>
+  </g>
+
+  <!-- ZONE 2: SANDBOX BACKEND (NODE + PYTHON) -->
+  <rect x="374" y="88" width="310" height="560" class="zone" fill="#f0fdf4" stroke="#86efac" />
+  <text x="392" y="114" class="zone-title" fill="#15803d">2. SANDBOX SERVER (NODE.JS + PYTHON)</text>
+  <text x="392" y="131" class="card-sub">frontend/server.js · Port 3000 (default)</text>
+
+  <g class="card">
+    <title>Server Express menyajikan berkas statis frontend/public dan bertindak sebagai reverse proxy aman bebas CORS</title>
+    <rect x="392" y="152" width="274" height="270" rx="10" fill="#ffffff" stroke="#16a34a" />
+    <text x="406" y="176" class="card-title">Express Proxy &amp; Static Server</text>
+    <text x="406" y="193" class="mono" fill="#15803d">frontend/server.js (limit JSON 25 MB)</text>
+
+    <rect x="406" y="206" width="246" height="32" rx="6" fill="#ecfdf5" stroke="#a7f3d0" />
+    <text x="415" y="220" class="mono" fill="#065f46">GET /api/health</text>
+    <text x="415" y="232" class="card-sub">Cek status GraphQL, FHIR, &amp; latensi</text>
+
+    <rect x="406" y="246" width="246" height="36" rx="6" fill="#ecfdf5" stroke="#a7f3d0" />
+    <text x="415" y="261" class="mono" fill="#065f46">POST /api/graphql</text>
+    <text x="415" y="274" class="card-sub">Proxy GraphQL (timeout 45s, JWT+CSRF)</text>
+
+    <rect x="406" y="290" width="246" height="36" rx="6" fill="#ecfdf5" stroke="#a7f3d0" />
+    <text x="415" y="305" class="mono" fill="#065f46">ALL /api/fhir/*</text>
+    <text x="415" y="318" class="card-sub">Proxy FHIR R4 (timeout 30s, JSON+Cookie)</text>
+
+    <rect x="406" y="334" width="246" height="34" rx="6" fill="#ecfdf5" stroke="#a7f3d0" />
+    <text x="415" y="349" class="mono" fill="#065f46">GET /api/schema</text>
+    <text x="415" y="361" class="card-sub">Introspection cache TTL 10 menit</text>
+
+    <rect x="406" y="376" width="246" height="34" rx="6" fill="#fff1f2" stroke="#fecdd3" />
+    <text x="415" y="391" class="mono" fill="#be123c">POST /api/anomaly/claims</text>
+    <text x="415" y="403" class="card-sub">Maks 5.000 klaim · timeout 60s</text>
+  </g>
+
+  <g class="card">
+    <title>Skrip Python standalone dipanggil via stdin/stdout JSON untuk deteksi anomali klaim</title>
+    <rect x="392" y="468" width="274" height="162" rx="10" fill="#fff1f2" stroke="#e11d48" />
+    <text x="406" y="492" class="card-title" fill="#9f1239">AI Deteksi Anomali Klaim</text>
+    <text x="406" y="510" class="mono" fill="#be123c">frontend/ai/claim_anomaly.py</text>
+    <text x="406" y="532" class="card-sub">• Python 3.10+ (numpy, pandas, scikit-learn)</text>
+    <text x="406" y="550" class="card-sub">• 5 Aturan Bisnis (Katalog, Koreksi, Z-Score,</text>
+    <text x="406" y="566" class="card-sub">  Lama Rawat, Klaim Ganda ≤ 7 hari)</text>
+    <text x="406" y="586" class="card-sub">• IsolationForest (300 trees, min 30 klaim)</text>
+    <text x="406" y="604" class="card-sub">• Komunikasi JSON via stdin / stdout</text>
+  </g>
+
+  <!-- ZONE 3: OPENIMIS DOCKER STACK -->
+  <rect x="740" y="88" width="352" height="560" class="zone" fill="#fff7ed" stroke="#fdba74" />
+  <text x="758" y="114" class="zone-title" fill="#c2410c">3. OPENIMIS 26.04 DOCKER STACK</text>
+  <text x="758" y="131" class="card-sub">OPENIMIS_HOST (default http://localhost:80)</text>
+
+  <g class="card">
+    <title>Nginx gateway bawaan openIMIS meneruskan /api/graphql, /api/api_fhir_r4/, dan /opensearch/</title>
+    <rect x="758" y="152" width="316" height="72" rx="10" fill="#ffffff" stroke="#ea580c" />
+    <text x="772" y="174" class="card-title">Nginx Gateway &amp; OpenIMIS FE</text>
+    <text x="772" y="191" class="mono" fill="#c2410c">service: frontend (port 80 / 443)</text>
+    <text x="772" y="209" class="card-sub">Routing /api/graphql, /api/api_fhir_r4/, /opensearch/</text>
+  </g>
+
+  <g class="card">
+    <title>Backend Django + Graphene GraphQL + modul HL7 FHIR R4 openIMIS</title>
+    <rect x="758" y="240" width="316" height="84" rx="10" fill="#ffffff" stroke="#ea580c" />
+    <text x="772" y="262" class="card-title">OpenIMIS Backend (Django / Python)</text>
+    <text x="772" y="279" class="mono" fill="#c2410c">service: backend + migrations</text>
+    <text x="772" y="297" class="card-sub">• GraphQL API (24 modul, Relay, MutationLog)</text>
+    <text x="772" y="313" class="card-sub">• REST HL7 FHIR R4 (34 resource standar)</text>
+  </g>
+
+  <g class="card">
+    <title>Celery workers + RabbitMQ menangani mutasi asinkron dan adjudikasi klaim</title>
+    <rect x="758" y="340" width="316" height="74" rx="10" fill="#ffffff" stroke="#d97706" />
+    <text x="772" y="362" class="card-title">Async Processing (Celery + RabbitMQ)</text>
+    <text x="772" y="379" class="mono" fill="#b45309">service: worker (3 replika) + rabbitmq</text>
+    <text x="772" y="397" class="card-sub">Eksekusi mutasi asinkron &amp; batch adjudikasi</text>
+  </g>
+
+  <g class="card">
+    <title>Database utama (PostgreSQL default atau MSSQL) dan Redis Cache</title>
+    <rect x="758" y="430" width="316" height="92" rx="10" fill="#ffffff" stroke="#64748b" />
+    <text x="772" y="452" class="card-title">Data &amp; Cache Layer</text>
+    <text x="772" y="470" class="mono" fill="#334155">db (PostgreSQL 5432 / MSSQL 1433)</text>
+    <text x="772" y="488" class="card-sub">• tblInsuree, tblFamilies, tblPolicies, tblClaim</text>
+    <text x="772" y="506" class="mono" fill="#334155">redis (Cache Backend Port 6379)</text>
+  </g>
+
+  <g class="card">
+    <title>OpenSearch &amp; OpenSearch Dashboards terintegrasi untuk pelaporan</title>
+    <rect x="758" y="538" width="316" height="92" rx="10" fill="#ffffff" stroke="#64748b" />
+    <text x="772" y="560" class="card-title">Analytics &amp; Search</text>
+    <text x="772" y="578" class="mono" fill="#334155">opensearch:9200 + opensearch-dashboards</text>
+    <text x="772" y="596" class="card-sub">• Diakses via /opensearch/ (terproteksi auth)</text>
+    <text x="772" y="614" class="card-sub">• Indeks pelaporan &amp; dasbor analitik</text>
+  </g>
+
+  <!-- ARROWS -->
+  <!-- Browser -> Express -->
+  <path d="M 318 270 L 388 270" class="arrow" stroke="#0284c7" marker-end="url(#arrow-sky)" marker-start="url(#arrow-sky)" />
+  <rect x="323" y="246" width="60" height="18" class="pill" fill="#e0f2fe" />
+  <text x="353" y="258" text-anchor="middle" class="pill-text" fill="#0369a1">HTTP/JSON</text>
+
+  <!-- Express -> Python AI -->
+  <path d="M 529 422 L 529 464" class="arrow" stroke="#e11d48" marker-end="url(#arrow-rose)" marker-start="url(#arrow-rose)" />
+  <rect x="467" y="432" width="124" height="20" class="pill" fill="#ffe4e6" />
+  <text x="529" y="445" text-anchor="middle" class="pill-text" fill="#be123c">spawn (stdin/stdout)</text>
+
+  <!-- Express -> OpenIMIS Nginx -->
+  <path d="M 666 264 L 712 264 L 712 188 L 754 188" class="arrow" stroke="#059669" marker-end="url(#arrow-emerald)" marker-start="url(#arrow-emerald)" />
+  <rect x="676" y="164" width="76" height="18" class="pill" fill="#d1fae5" />
+  <text x="714" y="176" text-anchor="middle" class="pill-text" fill="#047857">GQL + FHIR</text>
+
+  <!-- Internal Docker arrows -->
+  <path d="M 916 224 L 916 237" class="arrow" stroke="#475569" marker-end="url(#arrow-slate)" />
+  <path d="M 916 324 L 916 337" class="arrow" stroke="#475569" marker-end="url(#arrow-slate)" />
+  <path d="M 916 414 L 916 427" class="arrow" stroke="#475569" marker-end="url(#arrow-slate)" />
+  <path d="M 916 522 L 916 535" class="arrow" stroke="#475569" marker-end="url(#arrow-slate)" />
+</svg>
