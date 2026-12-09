@@ -11,21 +11,44 @@
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
 
   <!-- ============ HEADER ============ -->
-  <header class="glass sticky top-0 z-30 border-b border-slate-200/80 px-5 py-3 flex items-center justify-between shadow-sm">
-    <div class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-600 to-cyan-500 text-white flex items-center justify-center font-bold text-lg shadow-md">
-        🏥
-      </div>
-      <div>
-        <h1 class="text-sm font-bold text-slate-900 leading-tight flex items-center gap-2">
-          OpenIMIS Sandbox
-          <span class="text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-800 uppercase tracking-wide">
-            Learning
-          </span>
-        </h1>
-        <p class="text-[10px] text-slate-500">Simulasi RS · Mobile JKN · P-Care · GraphQL · FHIR</p>
-      </div>
+  <header class="workspace-header glass sticky top-0 z-30 border-b border-slate-200/80 px-4 lg:px-5 py-2.5 flex items-center justify-between gap-3 shadow-sm">
+    <div class="flex items-center gap-2.5">
+      <button type="button" onclick="WorkspaceUI.toggleMobileNav()"
+        class="lg:hidden p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100"
+        title="Buka menu navigasi" aria-label="Buka menu navigasi">
+        <i data-lucide="menu" class="w-4 h-4"></i>
+      </button>
+      <a href="#" onclick="event.preventDefault(); AppRouter.navigate('learning-hub')" class="flex items-center gap-2.5 group">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-600 to-cyan-500 text-white flex items-center justify-center font-bold text-lg shadow-md">
+          🏥
+        </div>
+        <div>
+          <h1 class="text-sm font-bold text-slate-900 leading-tight flex items-center gap-2">
+            OpenIMIS Sandbox
+            <span class="text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-800 uppercase tracking-wide">
+              Learning
+            </span>
+          </h1>
+          <p class="text-[10px] text-slate-500 hidden sm:block">Workspace Pembelajaran Jaminan Kesehatan · OpenIMIS 26.04</p>
+        </div>
+      </a>
     </div>
+
+    <!-- 4-ENVIRONMENT SWITCHER -->
+    <nav aria-label="Environment utama" class="env-switcher hidden xl:flex items-center gap-1 p-1 rounded-xl bg-slate-100/90 border border-slate-200/80">
+      <button type="button" data-env="hub" onclick="WorkspaceUI.switchEnvironment('hub')" class="env-pill active px-3 py-1.5 rounded-lg text-[11px] font-semibold">
+        Learning Hub
+      </button>
+      <button type="button" data-env="journeys" onclick="WorkspaceUI.switchEnvironment('journeys')" class="env-pill px-3 py-1.5 rounded-lg text-[11px] font-semibold">
+        Simulasi Kesehatan
+      </button>
+      <button type="button" data-env="operations" onclick="WorkspaceUI.switchEnvironment('operations')" class="env-pill px-3 py-1.5 rounded-lg text-[11px] font-semibold">
+        Operasional Asuransi
+      </button>
+      <button type="button" data-env="studio" onclick="WorkspaceUI.switchEnvironment('studio')" class="env-pill px-3 py-1.5 rounded-lg text-[11px] font-semibold">
+        Studio Developer
+      </button>
+    </nav>
 
     <div class="flex items-center gap-2">
       <div id="health-badge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
@@ -34,7 +57,7 @@
       </div>
 
       <button onclick="GraphQLHelp.open('concept')"
-        class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold shadow-sm transition"
+        class="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold shadow-sm transition"
         title="Cara kerja GraphQL">
         <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
         <span>Cara Kerja GraphQL</span>
@@ -58,16 +81,33 @@
   </header>
 
   <!-- ============ MAIN LAYOUT ============ -->
-  <div class="flex-1 flex overflow-hidden">
+  <div class="workspace-shell flex-1 flex overflow-hidden relative">
 
-    <!-- ============ SIDEBAR ============ -->
-    <aside class="w-60 bg-white border-r border-slate-200 flex flex-col justify-between py-3 px-2.5 overflow-y-auto flex-shrink-0">
-      <div class="space-y-4">
+    <!-- MOBILE BACKDROP -->
+    <div id="mobile-nav-backdrop" onclick="WorkspaceUI.closeMobileNav()"
+      class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-30 lg:hidden"></div>
 
+    <!-- ============ CONTEXTUAL COLLAPSIBLE SIDEBAR ============ -->
+    <aside id="workspace-sidebar" class="w-64 bg-white border-r border-slate-200 flex flex-col justify-between py-3 px-2.5 overflow-y-auto flex-shrink-0">
+      <div class="space-y-3">
+
+        <!-- Environment 1: Learning Hub -->
         <div>
-          <span class="px-2.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Simulasi Bisnis</span>
-          <nav class="space-y-0.5">
-            <a href="#" data-tab="simulation" class="nav-tab active flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-600 hover:bg-slate-50 transition">
+          <a href="#" data-tab="learning-hub" class="nav-tab active flex items-center gap-2.5 px-3 py-2 rounded-xl text-[11.5px] font-semibold text-slate-700 hover:bg-slate-50 transition">
+            <i data-lucide="compass" class="w-4 h-4 text-sky-600"></i>
+            <span>Learning Hub</span>
+          </a>
+        </div>
+
+        <!-- Environment 2: Simulasi Kesehatan -->
+        <div class="nav-group is-open" data-group="journeys">
+          <button type="button" onclick="WorkspaceUI.toggleGroup('journeys')" aria-expanded="true"
+            class="nav-group-toggle w-full flex items-center justify-between px-2.5 py-1.5 text-[10px] font-bold text-slate-500 uppercase tracking-wider hover:text-slate-800 rounded-lg">
+            <span>Simulasi Kesehatan</span>
+            <i data-lucide="chevron-down" class="nav-group-chevron w-3.5 h-3.5"></i>
+          </button>
+          <nav class="nav-group-body space-y-0.5 mt-1">
+            <a href="#" data-tab="simulation" class="nav-tab flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-600 hover:bg-slate-50 transition">
               <i data-lucide="route" class="w-3.5 h-3.5 text-sky-600"></i><span>Alur Rumah Sakit (E2E)</span>
             </a>
             <a href="#" data-tab="mobile-jkn" class="nav-tab flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-600 hover:bg-slate-50 transition">
@@ -82,11 +122,16 @@
           </nav>
         </div>
 
-        <div>
-          <span class="px-2.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Layanan RS</span>
-          <nav class="space-y-0.5">
+        <!-- Environment 3: Operasional Asuransi -->
+        <div class="nav-group is-open" data-group="operations">
+          <button type="button" onclick="WorkspaceUI.toggleGroup('operations')" aria-expanded="true"
+            class="nav-group-toggle w-full flex items-center justify-between px-2.5 py-1.5 text-[10px] font-bold text-slate-500 uppercase tracking-wider hover:text-slate-800 rounded-lg">
+            <span>Operasional Asuransi</span>
+            <i data-lucide="chevron-down" class="nav-group-chevron w-3.5 h-3.5"></i>
+          </button>
+          <nav class="nav-group-body space-y-0.5 mt-1">
             <a href="#" data-tab="patients" class="nav-tab flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-600 hover:bg-slate-50 transition">
-              <i data-lucide="users" class="w-3.5 h-3.5 text-blue-600"></i><span>Pasien & Peserta</span>
+              <i data-lucide="users" class="w-3.5 h-3.5 text-blue-600"></i><span>Pasien &amp; Peserta</span>
             </a>
             <a href="#" data-tab="families" class="nav-tab flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-600 hover:bg-slate-50 transition">
               <i data-lucide="home" class="w-3.5 h-3.5 text-blue-500"></i><span>Keluarga (KK)</span>
@@ -98,35 +143,34 @@
               <i data-lucide="tags" class="w-3.5 h-3.5 text-teal-500"></i><span>Pricelist</span>
             </a>
             <a href="#" data-tab="facilities" class="nav-tab flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-600 hover:bg-slate-50 transition">
-              <i data-lucide="building-2" class="w-3.5 h-3.5 text-cyan-600"></i><span>Faskes & Wilayah</span>
+              <i data-lucide="building-2" class="w-3.5 h-3.5 text-cyan-600"></i><span>Faskes &amp; Wilayah</span>
             </a>
-          </nav>
-        </div>
-
-        <div>
-          <span class="px-2.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Asuransi</span>
-          <nav class="space-y-0.5">
             <a href="#" data-tab="claims" class="nav-tab flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-600 hover:bg-slate-50 transition">
-              <i data-lucide="file-check-2" class="w-3.5 h-3.5 text-emerald-600"></i><span>Klaim & Adjudikasi</span>
+              <i data-lucide="file-check-2" class="w-3.5 h-3.5 text-emerald-600"></i><span>Klaim &amp; Adjudikasi</span>
             </a>
             <a href="#" data-tab="policies" class="nav-tab flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-600 hover:bg-slate-50 transition">
-              <i data-lucide="shield" class="w-3.5 h-3.5 text-amber-600"></i><span>Produk & Polis</span>
+              <i data-lucide="shield" class="w-3.5 h-3.5 text-amber-600"></i><span>Produk &amp; Polis</span>
             </a>
             <a href="#" data-tab="finance" class="nav-tab flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-600 hover:bg-slate-50 transition">
-              <i data-lucide="wallet" class="w-3.5 h-3.5 text-purple-600"></i><span>Iuran & Premi</span>
+              <i data-lucide="wallet" class="w-3.5 h-3.5 text-purple-600"></i><span>Iuran &amp; Premi</span>
             </a>
             <a href="#" data-tab="anomaly" class="nav-tab flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-600 hover:bg-slate-50 transition">
-              <i data-lucide="scan-search" class="w-3.5 h-3.5 text-red-600"></i><span>Deteksi Anomali Klaim</span>
+              <i data-lucide="scan-search" class="w-3.5 h-3.5 text-amber-700"></i><span>Deteksi Anomali Klaim</span>
             </a>
             <a href="#" data-tab="tickets" class="nav-tab flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-600 hover:bg-slate-50 transition">
-              <i data-lucide="message-square" class="w-3.5 h-3.5 text-rose-600"></i><span>Tiket & Aduan</span>
+              <i data-lucide="message-square" class="w-3.5 h-3.5 text-rose-600"></i><span>Tiket &amp; Aduan</span>
             </a>
           </nav>
         </div>
 
-        <div>
-          <span class="px-2.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Integrasi & API</span>
-          <nav class="space-y-0.5">
+        <!-- Environment 4: Studio Developer -->
+        <div class="nav-group is-open" data-group="studio">
+          <button type="button" onclick="WorkspaceUI.toggleGroup('studio')" aria-expanded="true"
+            class="nav-group-toggle w-full flex items-center justify-between px-2.5 py-1.5 text-[10px] font-bold text-slate-500 uppercase tracking-wider hover:text-slate-800 rounded-lg">
+            <span>Studio Developer</span>
+            <i data-lucide="chevron-down" class="nav-group-chevron w-3.5 h-3.5"></i>
+          </button>
+          <nav class="nav-group-body space-y-0.5 mt-1">
             <a href="#" data-tab="api-explorer" class="nav-tab flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-600 hover:bg-slate-50 transition">
               <i data-lucide="code-2" class="w-3.5 h-3.5 text-pink-600"></i><span>GraphQL Playground</span>
             </a>
@@ -144,31 +188,238 @@
 
       </div>
 
-      <div class="mt-4 pt-3 border-t border-slate-100 text-[10px] text-slate-400 px-2.5">
-        <p class="font-medium text-slate-600">Capstone Project</p>
-        <p>OpenIMIS 26.04</p>
+      <div class="mt-4 pt-3 border-t border-slate-100 text-[10px] text-slate-500 px-2.5">
+        <p class="font-semibold text-slate-700">Capstone Project</p>
+        <p>OpenIMIS 26.04 · AGPL v3</p>
       </div>
     </aside>
 
     <!-- ============ CONTENT ============ -->
-    <main class="flex-1 overflow-y-auto p-5 lg:p-6">
+    <main class="workspace-main flex-1 overflow-y-auto p-4 lg:p-6">
+
+      <!-- CONTEXT BREADCRUMB BAR (tampil di luar Learning Hub) -->
+      <div id="workspace-context-bar" class="hidden mb-4 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-white/90 border border-slate-200/80 text-[11px]">
+        <div class="flex items-center gap-1.5 text-slate-500">
+          <button type="button" onclick="AppRouter.navigate('learning-hub')" class="hover:text-sky-700 font-medium">Learning Hub</button>
+          <span>/</span>
+          <span id="context-env-label" class="font-semibold text-slate-600">Simulasi Kesehatan</span>
+          <span>/</span>
+          <span id="context-page-label" class="font-bold text-slate-900">Alur Rumah Sakit (E2E)</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="AppRouter.navigate('docs')" class="text-[10.5px] font-semibold text-slate-500 hover:text-sky-700">Dokumentasi</button>
+          <span class="text-slate-300">·</span>
+          <button type="button" onclick="GraphQLHelp.open('concept')" class="text-[10.5px] font-semibold text-sky-700 hover:underline">Panduan GraphQL</button>
+        </div>
+      </div>
+
+      <!-- ==================================================
+           VIEW: LEARNING HUB (DEFAULT LANDING PORTAL)
+           ================================================== -->
+      <section id="view-learning-hub" class="view-section space-y-5 max-w-6xl mx-auto">
+
+        <!-- Editorial Welcome Strip -->
+        <div class="hub-editorial-header hub-hero bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+            <div class="space-y-2 max-w-3xl">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wide uppercase bg-sky-50 text-sky-800 border border-sky-200">
+                OpenIMIS 26.04 · Interactive Learning Workspace
+              </span>
+              <h2 class="text-2xl lg:text-[26px] font-extrabold text-slate-900 leading-tight">
+                Pelajari Proses Bisnis Jaminan Kesehatan Melalui Simulasi Nyata
+              </h2>
+             
+              <p class="pt-2 text-xs text-slate-600 leading-relaxed">
+                Eksplorasi langsung alur kepesertaan <strong>Mobile JKN</strong>, pelayanan primer <strong>P-Care (FKTP)</strong>,
+                adjudikasi klaim <strong>Rumah Sakit (FKRTL)</strong>, deteksi anomali klaim, hingga protokol
+                <strong>GraphQL</strong> &amp; <strong>HL7 FHIR R4</strong> di atas instance openIMIS sungguhan.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="AppRouter.navigate('simulation')"
+                class="px-4 py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold shadow flex items-center gap-2">
+                <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                <span>Mulai Simulasi RS</span>
+              </button>
+              <button type="button" onclick="AppRouter.navigate('docs')"
+                class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-semibold flex items-center gap-1.5">
+                <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                <span class="text-xs font-semibold">Dokumentasi</span>
+              </button>
+            </div>
+            <div class="hub-hero-art" aria-hidden="true">
+              <div class="hub-art-spark hub-art-spark-one">✦</div>
+              <div class="hub-art-spark hub-art-spark-two">✳</div>
+              <div class="hub-art-orbit"></div>
+              <div class="hub-art-board">
+                <div class="hub-art-board-top"><span></span><span></span><span></span><b>LEARNING SPACE</b></div>
+                <div class="hub-art-board-content">
+                  <div class="hub-art-book"><i></i><i></i><i></i><i></i></div>
+                  <div class="hub-art-cross">＋</div>
+                  <div class="hub-art-chart"><span></span><span></span><span></span><span></span></div>
+                </div>
+                <div class="hub-art-board-foot"><span></span><span></span><span></span></div>
+              </div>
+              <div class="hub-art-bubble hub-art-bubble-a">✓</div>
+              <div class="hub-art-bubble hub-art-bubble-b">⌘</div>
+              <div class="hub-art-caption">Belajar sambil mencoba <span>✦</span></div>
+            </div>
+          </div>
+
+          <!-- Live Status & Active Session Strip (100% Real Data, Zero Dummy Numbers) -->
+          <div class="pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-[11px]">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span id="hub-connection-status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                <span>Memeriksa koneksi...</span>
+              </span>
+              <span id="hub-connection-detail" class="text-slate-500">Menunggu pemeriksaan endpoint /api/health...</span>
+            </div>
+            <div class="flex items-center gap-3 text-slate-500">
+              <span>Akun aktif: <strong id="hub-active-user" class="text-slate-800">Admin</strong></span>
+              <button type="button" onclick="AppRouter.navigate('architecture')" class="text-sky-700 hover:underline font-semibold">Lihat Peta Konsep</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Featured Learning Journey Spotlight -->
+        <div class="hub-featured bg-white rounded-2xl border border-slate-200 p-5 lg:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div class="lg:col-span-7 space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-indigo-50 text-indigo-700 border border-indigo-200">
+                Alur Unggulan · 5 Tahap End-to-End
+              </span>
+              <span class="text-[10.5px] font-mono text-slate-500">createClaim → submitClaims → processClaims</span>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Simulasi Alur Rumah Sakit &amp; Adjudikasi Klaim</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Ikuti alur lengkap dari meja Front Office (verifikasi polis aktif), konsultasi dokter &amp; kode ICD-10,
+              perhitungan tindakan/obat, pengajuan klaim elektronik, sampai adjudikasi nyata oleh penjamin. Setiap langkah
+              memungkinkan Anda memeriksa dokumen GraphQL yang dikirim.
+            </p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" onclick="AppRouter.navigate('simulation')"
+                class="px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-semibold shadow">
+                Buka Simulasi Alur RS
+              </button>
+              <button type="button" onclick="AppRouter.navigate('mobile-jkn')"
+                class="px-3.5 py-2 bg-sky-50 hover:bg-sky-100 text-sky-800 rounded-lg text-xs font-semibold">
+                Coba Mobile JKN (8 Tahap)
+              </button>
+              <button type="button" onclick="AppRouter.navigate('pcare')"
+                class="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-lg text-xs font-semibold">
+                Coba P-Care FKTP (9 Tahap)
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-slate-50 border border-slate-200/80 rounded-xl p-4 space-y-2 text-[11px]">
+            <div class="font-bold text-slate-800 text-xs mb-1 flex items-center justify-between">
+              <span>Peta 5 Tahap Pelayanan</span>
+              <span class="text-[10px] font-mono text-slate-400">FKRTL</span>
+            </div>
+            <div class="flex items-center gap-2.5"><span class="w-5 h-5 rounded-md bg-sky-600 text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0">1</span><span class="font-medium text-slate-800">Admisi &amp; Cek Eligibilitas</span><span class="ml-auto text-[10px] text-slate-400">Front Office</span></div>
+            <div class="flex items-center gap-2.5"><span class="w-5 h-5 rounded-md bg-sky-600 text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0">2</span><span class="font-medium text-slate-800">Konsultasi &amp; ICD-10</span><span class="ml-auto text-[10px] text-slate-400">Poli</span></div>
+            <div class="flex items-center gap-2.5"><span class="w-5 h-5 rounded-md bg-sky-600 text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0">3</span><span class="font-medium text-slate-800">Tindakan, Obat &amp; Billing</span><span class="ml-auto text-[10px] text-slate-400">Kasir</span></div>
+            <div class="flex items-center gap-2.5"><span class="w-5 h-5 rounded-md bg-sky-600 text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0">4</span><span class="font-medium text-slate-800">Pengajuan Klaim</span><span class="ml-auto text-[10px] font-mono text-slate-400">Status 2</span></div>
+            <div class="flex items-center gap-2.5"><span class="w-5 h-5 rounded-md bg-teal-600 text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0">5</span><span class="font-medium text-slate-800">Verifikasi &amp; Adjudikasi</span><span class="ml-auto text-[10px] font-mono text-slate-400">4 → 8 → 16</span></div>
+          </div>
+        </div>
+
+        <!-- 3-Track Exploration Grid: Healthcare Journeys vs Operations vs Developer Studio -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+
+          <!-- Track 1: Simulasi Kesehatan -->
+          <div class="hub-track-card hub-track-journeys bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between space-y-4">
+            <div class="hub-track-visual journey-visual" aria-hidden="true"><div class="visual-sun"></div><div class="visual-path"></div><div class="visual-person"><span></span><i></i></div><div class="visual-phone"><b></b><span></span><span></span><span></span></div><div class="visual-plus">＋</div><small>YOUR HEALTH JOURNEY</small></div>
+            <div class="space-y-2.5">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-sky-700">Environment 2 · Simulasi Kesehatan</span>
+              <h3 class="text-sm font-bold text-slate-900">Mobile JKN, P-Care &amp; Peta Konsep</h3>
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                Bandingkan pengalaman peserta di Mobile JKN dan petugas Puskesmas/Klinik di P-Care serta lihat entitas mana yang memiliki padanan langsung di openIMIS.
+              </p>
+              <div class="space-y-1.5 pt-1">
+                <button type="button" onclick="AppRouter.navigate('mobile-jkn')" class="hub-module-link w-full text-left px-3 py-2 rounded-lg border border-slate-200 hover:border-sky-300 hover:bg-sky-50/50 text-[11px] flex items-center justify-between">
+                  <span class="font-semibold text-slate-800">Mobile JKN (8 Tahap Peserta)</span><span class="text-sky-600">→</span>
+                </button>
+                <button type="button" onclick="AppRouter.navigate('pcare')" class="hub-module-link w-full text-left px-3 py-2 rounded-lg border border-slate-200 hover:border-teal-300 hover:bg-emerald-50/50 text-[11px] flex items-center justify-between">
+                  <span class="font-semibold text-slate-800">P-Care FKTP (9 Tahap Primer)</span><span class="text-teal-600">→</span>
+                </button>
+                <button type="button" onclick="AppRouter.navigate('architecture')" class="hub-module-link w-full text-left px-3 py-2 rounded-lg border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 text-[11px] flex items-center justify-between">
+                  <span class="font-semibold text-slate-800">Peta Konsep &amp; Relasi Tabel</span><span class="text-indigo-600">→</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Track 2: Operasional Asuransi & Audit -->
+          <div class="hub-track-card hub-track-operations bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between space-y-4">
+            <div class="hub-track-visual operations-visual" aria-hidden="true"><div class="ops-folder"><span></span><i></i><b></b></div><div class="ops-check">✓</div><div class="ops-chart"><span></span><span></span><span></span><span></span></div><div class="ops-coin">Rp</div><small>INSURANCE OPERATIONS</small></div>
+            <div class="space-y-2.5">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-teal-700">Environment 3 · Operasional Asuransi</span>
+              <h3 class="text-sm font-bold text-slate-900">Master Data, Klaim &amp; Audit Anomali</h3>
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                Kelola peserta, KK, faskes, produk &amp; polis, premi, katalog ICD-10/obat/tindakan, adjudikasi klaim, aduan, serta penyaring anomali klaim berbasis aturan &amp; Isolation Forest.
+              </p>
+              <div class="grid grid-cols-2 gap-1.5 pt-1 text-[10.5px]">
+                <button type="button" onclick="AppRouter.navigate('patients')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-left font-medium text-slate-700">Pasien &amp; Peserta</button>
+                <button type="button" onclick="AppRouter.navigate('families')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-left font-medium text-slate-700">Keluarga (KK)</button>
+                <button type="button" onclick="AppRouter.navigate('claims')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-left font-medium text-slate-700">Klaim &amp; Adjudikasi</button>
+                <button type="button" onclick="AppRouter.navigate('policies')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-left font-medium text-slate-700">Produk &amp; Polis</button>
+                <button type="button" onclick="AppRouter.navigate('medical')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-left font-medium text-slate-700">Katalog Medis</button>
+                <button type="button" onclick="AppRouter.navigate('anomaly')" class="px-2.5 py-1.5 rounded-lg border border-amber-200 bg-amber-50/50 hover:bg-amber-50 text-left font-semibold text-amber-900">Deteksi Anomali AI</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Track 3: Studio Developer (Distinct Technical Surface) -->
+          <div class="hub-track-card hub-track-studio hub-dev-card rounded-2xl p-5 text-white flex flex-col justify-between space-y-4">
+            <div class="hub-track-visual studio-visual" aria-hidden="true"><div class="studio-window"><div class="studio-dots"><i></i><i></i><i></i></div><b>&lt;/&gt;</b><span>query { claims }</span><span>FHIR · API · DATA</span></div><div class="studio-orbit"></div><div class="studio-star">✦</div><small>DEVELOPER PLAYGROUND</small></div>
+            <div class="space-y-2.5">
+              <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-sky-300">Environment 4 · Studio Developer</span>
+              <h3 class="text-sm font-bold text-white">GraphQL, Katalog API &amp; HL7 FHIR R4</h3>
+              <p class="text-[11px] text-slate-300 leading-relaxed">
+                Uji 160 operasi GraphQL dari 24 modul, introspeksi skema live, jelajahi 34 resource HL7 FHIR R4 (33 tombol cepat di Explorer), serta pantau payload nyata lewat Inspeksi API.
+              </p>
+              <div class="space-y-1.5 pt-1">
+                <button type="button" onclick="AppRouter.navigate('api-explorer')" class="w-full text-left px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 text-[11px] font-mono flex items-center justify-between text-emerald-300">
+                  <span>GraphQL Playground (3-Pane IDE)</span><span>→</span>
+                </button>
+                <button type="button" onclick="AppRouter.navigate('fhir')" class="w-full text-left px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 text-[11px] font-mono flex items-center justify-between text-orange-300">
+                  <span>HL7 FHIR R4 Explorer</span><span>→</span>
+                </button>
+                <button type="button" onclick="AppRouter.navigate('api-catalog')" class="w-full text-left px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 text-[11px] font-mono flex items-center justify-between text-sky-200">
+                  <span>Katalog API OpenIMIS 26.04</span><span>→</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
 
       <!-- ==================================================
            VIEW: HOSPITAL SIMULATION
            ================================================== -->
-      <section id="view-simulation" class="view-section space-y-4">
+      <section id="view-simulation" class="view-section hidden space-y-4">
         <div class="bg-gradient-to-r from-sky-900 to-indigo-950 text-white rounded-2xl p-5 shadow-md relative overflow-hidden">
           <div class="max-w-2xl space-y-1.5 relative z-10">
             <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-500/20 text-sky-200 border border-sky-400/30">
               End-to-End Hospital Journey
             </span>
-            <h2 class="text-lg font-bold tracking-tight">Simulasi Alur Rumah Sakit & Klaim Asuransi</h2>
-            <p class="text-[11px] text-slate-300 leading-relaxed">
+            <h2 class="text-lg font-bold tracking-tight">Simulasi Alur Rumah Sakit &amp; Klaim Asuransi</h2>
+            <p class="text-[11px] text-slate-200 leading-relaxed">
               Lima tahap yang seluruhnya memanggil API openIMIS sungguhan — dari verifikasi polis
               sampai adjudikasi klaim. Setiap tahap bisa diperiksa GraphQL-nya.
             </p>
           </div>
           <div class="absolute -right-4 -bottom-6 text-sky-800/20 text-8xl font-black select-none pointer-events-none">RS</div>
+        </div>
+
+        <!-- INTERACTIVE STEPPER + ACTIVE ACTOR CONTEXT -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-3">
+          <div id="sim-stepper" class="ws-stepper-grid ws-stepper-5"></div>
+          <div id="sim-actor-bar" class="pt-2.5 border-t border-slate-100"></div>
         </div>
 
         <div class="space-y-3">
@@ -346,6 +597,12 @@
           <strong>Disclaimer:</strong> tidak ada koneksi ke API BPJS (Mobile JKN / VClaim / P-Care).
           Ini murni simulasi edukatif di atas instance openIMIS milikmu.
           <button onclick="GraphQLHelp.open('fhir')" class="underline font-semibold ml-1">GraphQL vs FHIR →</button>
+        </div>
+
+        <!-- INTERACTIVE 8-STEP SERVICE JOURNEY STEPPER -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-3">
+          <div id="jkn-stepper" class="ws-stepper-grid ws-stepper-8"></div>
+          <div id="jkn-context-bar" class="pt-2.5 border-t border-slate-100"></div>
         </div>
 
         <!-- Concept map -->
@@ -544,6 +801,12 @@ Pengaduan               -> Pengaduan            -> createTicket</pre>
         <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-[10.5px] text-amber-900 leading-relaxed">
           <strong>Disclaimer:</strong> tidak ada koneksi ke API P-Care BPJS. Nomor SEP dan nomor
           rujukan disimpan sebagai string di klaim, bukan diterbitkan oleh VClaim.
+        </div>
+
+        <!-- INTERACTIVE 9-STEP CLINICAL STEPPER -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-3">
+          <div id="pcare-stepper" class="ws-stepper-grid ws-stepper-9"></div>
+          <div id="pcare-context-bar" class="pt-2.5 border-t border-slate-100"></div>
         </div>
 
         <!-- Mapping table -->
@@ -1225,15 +1488,19 @@ Pengaduan               -> Pengaduan            -> createTicket</pre>
       </section>
 
       <!-- ==================================================
-           VIEW: GRAPHQL PLAYGROUND
+           VIEW: GRAPHQL PLAYGROUND (3-PANE DEVELOPER IDE)
            ================================================== -->
       <section id="view-api-explorer" class="view-section hidden space-y-4">
-        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+        <div class="bg-white rounded-2xl p-4 lg:p-5 border border-slate-200 shadow-sm space-y-3.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
             <div>
-              <h2 class="text-sm font-bold text-slate-900">GraphQL Playground</h2>
-              <p class="text-[11px] text-slate-500">
-                Satu endpoint, banyak operasi. <kbd class="px-1 py-0.5 bg-slate-100 rounded text-[9px] font-mono">Ctrl+Enter</kbd> untuk menjalankan.
+              <div class="flex items-center gap-2">
+                <h2 class="text-sm font-bold text-slate-900">GraphQL Playground</h2>
+                <span class="px-2 py-0.5 rounded-md bg-slate-900 text-emerald-300 font-mono text-[9.5px] font-semibold">POST /api/graphql</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5">
+                Workspace 3-panel untuk menulis, menguji, dan mengintrospeksi skema openIMIS.
+                <kbd class="px-1 py-0.5 bg-slate-100 rounded text-[9px] font-mono">Ctrl+Enter</kbd> untuk menjalankan.
               </p>
             </div>
             <div class="flex flex-wrap gap-1.5">
@@ -1260,30 +1527,42 @@ Pengaduan               -> Pengaduan            -> createTicket</pre>
             </div>
           </div>
 
-          <!-- Template library -->
-          <div class="border border-slate-200 rounded-xl overflow-hidden">
-            <div class="px-3 py-2 bg-slate-50 border-b border-slate-200">
-              <span class="text-[10px] font-bold text-slate-600 uppercase tracking-wide">Template per Modul</span>
-            </div>
-            <div id="gql-template-bar" class="flex gap-1 p-2 overflow-x-auto border-b border-slate-100 bg-white"></div>
-            <div id="gql-template-list" class="max-h-32 overflow-y-auto bg-white"></div>
-          </div>
+          <!-- 3-PANE IDE LAYOUT -->
+          <div class="gql-ide-grid grid grid-cols-1 xl:grid-cols-12 gap-3.5">
 
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-            <!-- Editor + variables -->
-            <div class="lg:col-span-2 space-y-3">
+            <!-- PANE 1 (LEFT): Templates & Saved Queries -->
+            <div class="xl:col-span-3 flex flex-col gap-3">
+              <div class="border border-slate-200 rounded-xl overflow-hidden flex flex-col">
+                <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                  <span class="text-[10px] font-bold text-slate-600 uppercase tracking-wide">Template per Modul</span>
+                  <span class="text-[9px] font-mono text-slate-400">24 modul</span>
+                </div>
+                <div id="gql-template-bar" class="flex flex-wrap gap-1 p-2 border-b border-slate-100 bg-white max-h-28 overflow-y-auto"></div>
+                <div id="gql-template-list" class="max-h-60 overflow-y-auto bg-white"></div>
+              </div>
+
+              <div class="border border-slate-200 rounded-xl overflow-hidden">
+                <div class="px-3 py-2 bg-slate-50 border-b border-slate-200">
+                  <span class="text-[10px] font-bold text-slate-600 uppercase tracking-wide">Query Tersimpan</span>
+                </div>
+                <div id="gql-saved-list" class="max-h-40 overflow-y-auto bg-white p-1.5"></div>
+              </div>
+            </div>
+
+            <!-- PANE 2 (CENTER): Query + Variables Editor -->
+            <div class="xl:col-span-5 flex flex-col gap-3">
               <div>
                 <div class="flex items-center justify-between mb-1">
-                  <span class="text-[10.5px] font-bold text-slate-600">Query / Mutation</span>
+                  <span class="text-[10.5px] font-bold text-slate-700">Query / Mutation</span>
                   <button onclick="ApiExplorerModule.copyQuery()" class="text-[10px] text-sky-600 hover:underline">Salin</button>
                 </div>
-                <textarea id="gql-editor" rows="11" spellcheck="false"
+                <textarea id="gql-editor" rows="14" spellcheck="false"
                   class="w-full p-3 font-mono text-[11px] bg-slate-900 text-emerald-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 shadow-inner leading-relaxed"></textarea>
               </div>
 
               <div>
                 <div class="flex items-center justify-between mb-1">
-                  <span class="text-[10.5px] font-bold text-slate-600">Variables (JSON)</span>
+                  <span class="text-[10.5px] font-bold text-slate-700">Variables (JSON)</span>
                   <button onclick="ApiExplorerModule.copyVariables()" class="text-[10px] text-sky-600 hover:underline">Salin</button>
                 </div>
                 <textarea id="gql-variables" rows="5" spellcheck="false"
@@ -1296,35 +1575,29 @@ Pengaduan               -> Pengaduan            -> createTicket</pre>
               </button>
             </div>
 
-            <!-- Response + schema -->
-            <div class="space-y-3">
+            <!-- PANE 3 (RIGHT): Response + Live Schema Browser -->
+            <div class="xl:col-span-4 flex flex-col gap-3">
               <div>
                 <div class="flex items-center justify-between mb-1">
-                  <span class="text-[10.5px] font-bold text-slate-600">Response</span>
+                  <span class="text-[10.5px] font-bold text-slate-700">Response</span>
                   <span id="gql-status" class="text-[9.5px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">IDLE</span>
                 </div>
-                <pre id="gql-output" class="w-full p-3 font-mono text-[10.5px] bg-slate-950 text-amber-200 rounded-xl max-h-64 overflow-auto shadow-inner whitespace-pre">Hasil query akan muncul di sini...</pre>
+                <pre id="gql-output" class="w-full p-3 font-mono text-[10.5px] bg-slate-950 text-amber-200 rounded-xl h-64 overflow-auto shadow-inner whitespace-pre">Hasil query akan muncul di sini...</pre>
               </div>
 
-              <div class="border border-slate-200 rounded-xl overflow-hidden">
-                <div class="px-2.5 py-1.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+              <div class="border border-slate-200 rounded-xl overflow-hidden flex-1 flex flex-col">
+                <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
                   <span class="text-[10px] font-bold text-slate-600 uppercase tracking-wide">Schema Browser</span>
-                  <button onclick="ApiExplorerModule.loadSchema()" class="text-[10px] text-sky-600 hover:underline">Muat</button>
+                  <button onclick="ApiExplorerModule.loadSchema()" class="text-[10px] font-semibold text-sky-600 hover:underline">Muat</button>
                 </div>
-                <div id="gql-schema-panel" class="max-h-64 overflow-y-auto bg-white">
+                <div id="gql-schema-panel" class="max-h-72 overflow-y-auto bg-white">
                   <div class="p-3 text-[10px] text-slate-400 text-center">
                     Klik "Muat" untuk mengambil skema via introspection.
                   </div>
                 </div>
               </div>
-
-              <div class="border border-slate-200 rounded-xl overflow-hidden">
-                <div class="px-2.5 py-1.5 bg-slate-50 border-b border-slate-200">
-                  <span class="text-[10px] font-bold text-slate-600 uppercase tracking-wide">Query Tersimpan</span>
-                </div>
-                <div id="gql-saved-list" class="max-h-32 overflow-y-auto bg-white p-1"></div>
-              </div>
             </div>
+
           </div>
         </div>
       </section>
@@ -1418,45 +1691,61 @@ Pengaduan               -> Pengaduan            -> createTicket</pre>
       </section>
 
       <section id="view-fhir" class="view-section hidden space-y-4">
-        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+        <div class="bg-white rounded-2xl p-4 lg:p-5 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
             <div>
-              <h2 class="text-sm font-bold text-slate-900">HL7 FHIR R4 Explorer</h2>
-              <p class="text-[11px] text-slate-500">Standar REST untuk integrasi EMR/HIS ke openIMIS.</p>
+              <div class="flex items-center gap-2">
+                <h2 class="text-sm font-bold text-slate-900">HL7 FHIR R4 Explorer</h2>
+                <span class="px-2 py-0.5 rounded-md bg-orange-50 text-orange-800 border border-orange-200 font-mono text-[9.5px] font-semibold">/api/api_fhir_r4/</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5">Workspace REST standar internasional untuk interoperabilitas EMR/HIS ke openIMIS.</p>
             </div>
             <button onclick="GraphQLHelp.open('fhir')"
-              class="px-3 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg text-[11px] font-semibold">
+              class="px-3 py-1.5 bg-orange-600 hover:bg-orange-700 text-white rounded-lg text-[11px] font-semibold">
               GraphQL vs FHIR
             </button>
           </div>
 
-          <div id="fhir-resource-buttons"></div>
+          <!-- SPLIT-PANE TECHNICAL WORKSPACE -->
+          <div class="fhir-split-grid grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- LEFT RAIL: Resource Groups & Endpoints -->
+            <div class="lg:col-span-4 xl:col-span-3 border border-slate-200 rounded-xl p-3 bg-slate-50/70 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold text-slate-600 uppercase tracking-wide">Navigator Resource</span>
+                <span class="text-[9.5px] font-mono text-slate-400">33 endpoint</span>
+              </div>
+              <div id="fhir-resource-buttons" class="fhir-rail-buttons"></div>
+            </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
-            <div class="flex gap-1.5">
-              <input type="text" id="fhir-id-input" placeholder="Resource ID..."
-                class="flex-1 p-2 border border-slate-300 rounded-lg text-[11px] focus:ring-2 focus:ring-orange-500 focus:outline-none">
-              <button onclick="FhirModule.loadById()" class="px-2.5 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-[10.5px] font-semibold">GET by ID</button>
-            </div>
-            <div class="flex gap-1.5">
-              <input type="text" id="fhir-search-input" placeholder="identifier=... atau name=..."
-                class="flex-1 p-2 border border-slate-300 rounded-lg text-[11px] focus:ring-2 focus:ring-orange-500 focus:outline-none">
-              <button onclick="FhirModule.search()" class="px-2.5 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-[10.5px] font-semibold">Search</button>
-            </div>
-            <div class="flex gap-1.5">
-              <input type="number" id="fhir-count-input" value="10" min="1" max="100"
-                class="w-20 p-2 border border-slate-300 rounded-lg text-[11px] focus:ring-2 focus:ring-orange-500 focus:outline-none">
-              <button onclick="FhirModule.copyJson()" class="flex-1 px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[10.5px] font-semibold">Salin JSON</button>
-              <button onclick="FhirModule.copyCurl()" class="px-2.5 py-2 bg-slate-900 hover:bg-slate-800 text-emerald-300 rounded-lg text-[10.5px] font-mono font-semibold">cURL</button>
-            </div>
-          </div>
+            <!-- RIGHT PANE: Query Bar + JSON Bundle Inspector -->
+            <div class="lg:col-span-8 xl:col-span-9 space-y-3">
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+                <div class="flex gap-1.5">
+                  <input type="text" id="fhir-id-input" placeholder="Resource ID..."
+                    class="flex-1 p-2 border border-slate-300 rounded-lg text-[11px] focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                  <button onclick="FhirModule.loadById()" class="px-2.5 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-[10.5px] font-semibold">GET by ID</button>
+                </div>
+                <div class="flex gap-1.5">
+                  <input type="text" id="fhir-search-input" placeholder="identifier=... atau name=..."
+                    class="flex-1 p-2 border border-slate-300 rounded-lg text-[11px] focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                  <button onclick="FhirModule.search()" class="px-2.5 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-[10.5px] font-semibold">Search</button>
+                </div>
+                <div class="flex gap-1.5">
+                  <input type="number" id="fhir-count-input" value="10" min="1" max="100"
+                    class="w-20 p-2 border border-slate-300 rounded-lg text-[11px] focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                  <button onclick="FhirModule.copyJson()" class="flex-1 px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[10.5px] font-semibold">Salin JSON</button>
+                  <button onclick="FhirModule.copyCurl()" class="px-2.5 py-2 bg-slate-900 hover:bg-slate-800 text-emerald-300 rounded-lg text-[10.5px] font-mono font-semibold">cURL</button>
+                </div>
+              </div>
 
-          <div class="p-3 bg-slate-900 rounded-xl space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
-              <span id="fhir-current-url" class="text-[10.5px] font-mono text-orange-400">GET /api/api_fhir_r4/Patient/</span>
-              <div id="fhir-meta" class="flex gap-1"></div>
+              <div class="p-3 bg-slate-900 rounded-xl space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+                  <span id="fhir-current-url" class="text-[10.5px] font-mono text-orange-400">GET /api/api_fhir_r4/Patient/</span>
+                  <div id="fhir-meta" class="flex gap-1"></div>
+                </div>
+                <pre id="fhir-json-viewer" class="text-slate-300 text-[10.5px] font-mono h-[32rem] overflow-auto whitespace-pre leading-relaxed">Memuat data FHIR...</pre>
+              </div>
             </div>
-            <pre id="fhir-json-viewer" class="text-slate-300 text-[10px] font-mono max-h-[28rem] overflow-auto whitespace-pre">Memuat data FHIR...</pre>
           </div>
         </div>
       </section>
@@ -1648,6 +1937,7 @@ Pengaduan               -> Pengaduan            -> createTicket</pre>
   <script src="/js/api-catalog-data.js"></script>
   <script src="/js/graphql-help.js"></script>
   <script src="/js/app.js"></script>
+  <script src="/js/workspace-ui.js"></script>
   <script src="/js/modules/simulation.js"></script>
   <script src="/js/modules/mobile-jkn.js"></script>
   <script src="/js/modules/pcare.js"></script>

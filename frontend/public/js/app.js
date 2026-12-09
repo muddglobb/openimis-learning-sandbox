@@ -95,7 +95,7 @@ window.AppModal = AppModal;
 // Router
 // ------------------------------------------------------------
 const AppRouter = {
-  currentTab: 'simulation',
+  currentTab: 'learning-hub',
 
   navigate(tabName) {
     this.currentTab = tabName;
@@ -120,6 +120,7 @@ const AppRouter = {
     if (main) main.scrollTop = 0;
 
     switch (tabName) {
+      case 'learning-hub':    break;
       case 'simulation':      HospitalSimulation.init(); break;
       case 'mobile-jkn':      MobileJknSimulator.init(); break;
       case 'pcare':           PcareSimulator.init(); break;
@@ -137,6 +138,10 @@ const AppRouter = {
       case 'api-explorer':    ApiExplorerModule.init(); break;
       case 'api-catalog':     ApiCatalogModule.load(); break;
       default: break;
+    }
+
+    if (window.WorkspaceUI && typeof window.WorkspaceUI.onNavigate === 'function') {
+      window.WorkspaceUI.onNavigate(tabName);
     }
 
     setTimeout(() => SandboxUtil.refreshIcons(), 60);
@@ -222,6 +227,10 @@ async function updateHealthStatus() {
     dot.className = 'w-2 h-2 rounded-full bg-red-500';
     text.innerText = 'OpenIMIS Terputus';
   }
+
+  if (window.WorkspaceUI && typeof window.WorkspaceUI.syncStatus === 'function') {
+    window.WorkspaceUI.syncStatus(res);
+  }
 }
 
 async function checkAuthAndInit() {
@@ -247,7 +256,7 @@ async function checkAuthAndInit() {
     }
   }
   updateUserBadge();
-  AppRouter.navigate('simulation');
+  AppRouter.navigate('learning-hub');
 }
 
 function updateUserBadge() {
@@ -283,6 +292,10 @@ function updateUserBadge() {
         : 'text-[10px] font-mono text-emerald-400';
       sessionEl.innerText = `Token berlaku ${m}m ${s}s lagi (auto-refresh)`;
     }
+  }
+
+  if (window.WorkspaceUI && typeof window.WorkspaceUI.syncStatus === 'function') {
+    window.WorkspaceUI.syncStatus();
   }
 }
 

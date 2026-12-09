@@ -1,118 +1,1972 @@
-/* Custom styles for OpenIMIS Hospital Sandbox */
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+/* ============================================================================
+   OpenIMIS Hospital & Insurance Learning Sandbox
+   Final CSS-Only Specification — Refined Playful Modern Health-Tech Studio
+   ----------------------------------------------------------------------------
+   Scope: Style-Only Layer (Zero-Logic-Touch; protects index.html, all JS
+          modules, server.js, and ai/claim_anomaly.py).
+
+   Core Palette:
+     - Warm White Canvas : #f8fafc
+     - Deep Navy         : #183153
+     - Medical Blue      : #3478c8
+     - Healthcare Teal   : #269c91
+     - Soft Blue         : #eaf2fa
+     - Low-Opacity Tints : Lavender (rgba 167,139,250) & Peach (rgba 253,186,116)
+
+   Documented Positional Selectors (tied to protected index.html):
+     - header > div:first-child > div:first-child   (brand emblem box)
+     - header > div:last-child > div:last-child > div:first-child (user avatar)
+     - aside:not(#inspector-drawer) > div:last-child (sidebar footer badge)
+     - body > div.flex-1                            (main shell flex container)
+   ============================================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 :root {
-  --primary: #0284c7;
-  --primary-dark: #0369a1;
-  --secondary: #0f172a;
-  --accent: #10b981;
+  --canvas: #f8fafc;
+  --deep-navy: #183153;
+  --medical-blue: #3478c8;
+  --medical-blue-dark: #255da3;
+  --health-teal: #269c91;
+  --health-teal-dark: #1c7b72;
+  --soft-blue: #eaf2fa;
+  --audit-amber: #b46927;
+  --surface: #ffffff;
+  --ink: #1e293b;
+  --ink-secondary: #475569;
+  --border-neutral: #e2e8f0;
+  --shadow-card: 0 6px 20px -12px rgba(24, 49, 83, 0.12), 0 2px 6px -3px rgba(52, 120, 200, 0.06);
+  --shadow-card-hover: 0 12px 26px -14px rgba(24, 49, 83, 0.18), 0 4px 10px -6px rgba(52, 120, 200, 0.10);
+  --ease-ui: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* --------------------------------------------------------------------------
+   1. Base Canvas & Typography (Warm White + Subtle Ambient, Scroll-Friendly)
+   -------------------------------------------------------------------------- */
 body {
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  background-color: #f8fafc;
-  color: #1e293b;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  color: var(--ink);
+  background-color: var(--canvas) !important;
+  background-image:
+    radial-gradient(ellipse 46% 36% at 10% 6%, rgba(52, 120, 200, 0.07) 0%, transparent 72%),
+    radial-gradient(ellipse 44% 36% at 90% 8%, rgba(38, 156, 145, 0.07) 0%, transparent 72%),
+    radial-gradient(ellipse 40% 34% at 86% 90%, rgba(167, 139, 250, 0.045) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 34% at 12% 92%, rgba(253, 186, 116, 0.055) 0%, transparent 70%);
+  background-attachment: scroll;
+  accent-color: var(--medical-blue);
 }
 
-code, pre, .font-mono {
-  font-family: 'JetBrains Mono', monospace;
+h1, h2, h3,
+#modal-title {
+  font-family: 'Outfit', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  letter-spacing: -0.015em;
 }
 
-/* Glassmorphism accents */
-.glass {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(226, 232, 240, 0.8);
+code, pre, kbd, .font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
-.glass-dark {
-  background: rgba(15, 23, 42, 0.9);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(51, 65, 85, 0.8);
+kbd {
+  border: 1px solid rgba(148, 163, 184, 0.48);
+  box-shadow: 0 1px 0 rgba(148, 163, 184, 0.38);
+  border-radius: 5px;
 }
 
-/* Custom Scrollbar */
+/* Accessible keyboard focus across interactive elements */
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--medical-blue);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   2. Custom Scrollbars (Light Workspace + Dark Code Surfaces)
+   -------------------------------------------------------------------------- */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: rgba(241, 245, 249, 0.75);
+  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: rgba(100, 116, 139, 0.34);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: rgba(52, 120, 200, 0.52);
 }
 
-/* Pulse animation for live connection indicator */
+pre::-webkit-scrollbar-track,
+textarea#gql-editor::-webkit-scrollbar-track,
+textarea#gql-variables::-webkit-scrollbar-track,
+#inspector-drawer ::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.55);
+}
+pre::-webkit-scrollbar-thumb,
+textarea#gql-editor::-webkit-scrollbar-thumb,
+textarea#gql-variables::-webkit-scrollbar-thumb,
+#inspector-drawer ::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.32);
+}
+
+/* --------------------------------------------------------------------------
+   3. Header, Brand Emblem & Dynamic Health Badge (Preserves All 3 States)
+   -------------------------------------------------------------------------- */
+.glass {
+  background: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.92) !important;
+  box-shadow: 0 4px 18px -12px rgba(24, 49, 83, 0.14) !important;
+}
+
+.glass-dark {
+  background: rgba(15, 23, 42, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(51, 65, 85, 0.8);
+}
+
+/* Brand emblem squircle */
+header a > div:first-child {
+  background: linear-gradient(135deg, var(--medical-blue) 0%, var(--health-teal) 100%) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 6px 14px -6px rgba(52, 120, 200, 0.45) !important;
+  transition: transform 0.24s var(--ease-ui);
+}
+
+header a:hover > div:first-child {
+  transform: rotate(-4deg) scale(1.05);
+}
+
+/* 4-Environment Switcher in Top Bar */
+.env-switcher {
+  background: #f1f5f9 !important;
+  border-color: var(--border-neutral) !important;
+}
+
+.env-pill {
+  color: var(--ink-secondary);
+  background: transparent;
+  border: 1px solid transparent;
+  box-shadow: none !important;
+}
+
+.env-pill:hover:not(.active) {
+  color: var(--deep-navy);
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.env-pill.active {
+  background: #ffffff !important;
+  color: var(--deep-navy) !important;
+  border-color: rgba(52, 120, 200, 0.22);
+  box-shadow: 0 2px 8px -4px rgba(24, 49, 83, 0.22) !important;
+}
+
+/* Learning pill badge next to title */
+header h1 span {
+  background: var(--soft-blue) !important;
+  color: var(--medical-blue-dark) !important;
+  border: 1px solid rgba(52, 120, 200, 0.22);
+  padding: 2px 7px !important;
+  font-weight: 700 !important;
+}
+
+/* Health badge: preserve dynamic colors (slate=checking, emerald=ok, red=disconnected) */
+#health-badge {
+  position: relative;
+  border-radius: 9999px !important;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+#health-dot {
+  position: relative;
+}
+
+#health-dot.bg-emerald-500 {
+  background-color: var(--health-teal) !important;
+  box-shadow: 0 0 0 0 rgba(38, 156, 145, 0.45);
+  animation: liveDotPulse 2.4s ease-out infinite;
+}
+
+@keyframes liveDotPulse {
+  0%   { box-shadow: 0 0 0 0 rgba(38, 156, 145, 0.45); }
+  70%  { box-shadow: 0 0 0 6px rgba(38, 156, 145, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(38, 156, 145, 0); }
+}
+
 @keyframes pulse-ring {
-  0% { transform: scale(0.95); opacity: 0.8; }
-  50% { transform: scale(1.3); opacity: 0; }
+  0%   { transform: scale(0.95); opacity: 0.75; }
+  50%  { transform: scale(1.25); opacity: 0; }
   100% { transform: scale(0.95); opacity: 0; }
 }
 
 .pulse-active::before {
   content: '';
   position: absolute;
-  top: -2px;
-  left: -2px;
-  right: -2px;
-  bottom: -2px;
+  inset: -2px;
   border-radius: 50%;
-  background-color: #10b981;
-  animation: pulse-ring 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+  background-color: var(--health-teal);
+  animation: pulse-ring 2.2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
   z-index: 0;
 }
 
-/* Stage step card styling */
-.step-card {
-  transition: all 0.25s ease;
+/* User initial badge in header */
+header > div:last-child > div:last-child > div:first-child {
+  background: var(--soft-blue) !important;
+  color: var(--deep-navy) !important;
+  border: 1px solid rgba(52, 120, 200, 0.22);
+  font-family: 'Outfit', sans-serif;
 }
 
+/* --------------------------------------------------------------------------
+   4. Sidebar Navigation (Strictly Scoped Away From #inspector-drawer)
+   -------------------------------------------------------------------------- */
+aside:not(#inspector-drawer) {
+  background: rgba(255, 255, 255, 0.88) !important;
+  border-right: 1px solid var(--border-neutral) !important;
+}
+
+aside:not(#inspector-drawer) span.uppercase {
+  font-family: 'Outfit', sans-serif;
+  font-size: 10px !important;
+  letter-spacing: 0.08em !important;
+  color: #64748b !important;
+}
+
+.nav-tab {
+  border-radius: 10px !important;
+  padding-top: 7px !important;
+  padding-bottom: 7px !important;
+  margin-bottom: 2px;
+  color: var(--ink-secondary) !important;
+  border: 1px solid transparent;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.18s var(--ease-ui) !important;
+}
+
+.nav-tab:hover:not(.active) {
+  background-color: rgba(52, 120, 200, 0.07) !important;
+  color: var(--deep-navy) !important;
+  border-color: rgba(52, 120, 200, 0.12);
+  transform: translateX(2px);
+}
+
+.nav-tab.active {
+  background: linear-gradient(135deg, var(--medical-blue) 0%, var(--health-teal) 100%) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  border-right: none !important;
+  border-color: transparent !important;
+  box-shadow: 0 6px 14px -8px rgba(24, 49, 83, 0.45) !important;
+}
+
+.nav-tab.active svg {
+  color: #ffffff !important;
+}
+
+aside:not(#inspector-drawer) > div:last-child {
+  background: rgba(234, 242, 250, 0.6);
+  border-radius: 10px;
+  padding: 9px 11px !important;
+  border: 1px solid rgba(52, 120, 200, 0.14) !important;
+}
+
+/* Collapsible Sidebar Groups */
+.nav-group-toggle {
+  font-family: 'Outfit', sans-serif;
+  box-shadow: none !important;
+}
+
+.nav-group-chevron {
+  transition: transform 0.2s var(--ease-ui);
+  transform: rotate(-90deg);
+}
+
+.nav-group.is-open .nav-group-chevron {
+  transform: rotate(0deg);
+}
+
+/* --------------------------------------------------------------------------
+   4b. Learning Hub Editorial Surfaces & Interactive Steppers
+   -------------------------------------------------------------------------- */
+.hub-editorial-header {
+  background-image:
+    radial-gradient(rgba(52, 120, 200, 0.12) 1px, transparent 1px),
+    linear-gradient(135deg, rgba(234, 242, 250, 0.42) 0%, rgba(255, 255, 255, 0.96) 55%, rgba(38, 156, 145, 0.05) 100%) !important;
+  background-size: 18px 18px, 100% 100%;
+}
+
+.hub-featured {
+  border-left: 4px solid var(--medical-blue) !important;
+}
+
+.hub-dev-card {
+  background: linear-gradient(155deg, var(--deep-navy) 0%, #162642 60%, #1c3154 100%) !important;
+  border: 1px solid rgba(82, 102, 168, 0.45);
+  box-shadow: 0 12px 26px -16px rgba(24, 49, 83, 0.55);
+}
+
+.hub-module-link {
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s var(--ease-ui);
+}
+
+.hub-module-link:hover {
+  transform: translateX(2px);
+}
+
+/* Interactive Process Steppers (Hospital 5, Mobile JKN 8, P-Care 9) */
+.ws-stepper-grid {
+  display: grid;
+  gap: 6px;
+}
+
+.ws-stepper-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.ws-stepper-8 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.ws-stepper-9 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (min-width: 1280px) {
+  .ws-stepper-8 {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  .ws-stepper-9 {
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .ws-stepper-5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ws-stepper-8,
+  .ws-stepper-9 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.ws-step-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-neutral);
+  background: #f8fafc;
+  text-align: left;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+
+.ws-step-pill.ws-step-compact {
+  padding: 7px 8px;
+  gap: 6px;
+}
+
+.ws-step-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: #e2e8f0;
+  color: #64748b;
+}
+
+.ws-step-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ws-step-title {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ws-step-sub {
+  font-size: 9.5px;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Completed stage */
+.ws-step-pill.ws-step-done {
+  background: rgba(236, 253, 245, 0.85);
+  border-color: rgba(38, 156, 145, 0.35);
+}
+
+.ws-step-pill.ws-step-done .ws-step-num {
+  background: var(--health-teal);
+  color: #ffffff;
+}
+
+.ws-step-pill.ws-step-done:hover {
+  background: rgba(209, 250, 229, 0.7);
+}
+
+/* Active stage (Medical Blue default, Healthcare Teal for P-Care) */
+.ws-step-pill.ws-step-active {
+  background: var(--soft-blue);
+  border-color: var(--medical-blue);
+  box-shadow: 0 2px 10px -6px rgba(52, 120, 200, 0.45) !important;
+}
+
+.ws-step-pill.ws-step-active .ws-step-num {
+  background: var(--medical-blue);
+  color: #ffffff;
+}
+
+.ws-step-pill.ws-step-teal.ws-step-active {
+  background: rgba(38, 156, 145, 0.10);
+  border-color: var(--health-teal);
+}
+
+.ws-step-pill.ws-step-teal.ws-step-active .ws-step-num {
+  background: var(--health-teal);
+  color: #ffffff;
+}
+
+/* Upcoming stage */
+.ws-step-pill.ws-step-upcoming {
+  opacity: 0.62;
+  cursor: not-allowed;
+}
+
+.ws-step-pill.ws-step-upcoming .ws-step-title {
+  color: #64748b;
+  font-weight: 600;
+}
+
+/* FHIR Split-Pane Navigator Rail */
+.fhir-rail-buttons > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--border-neutral);
+}
+
+.fhir-rail-buttons > div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 29rem;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.fhir-rail-buttons > div:last-child button {
+  width: 100%;
+  text-align: left;
+  padding: 6px 9px;
+}
+
+/* --------------------------------------------------------------------------
+   5. View Transition (Subtle & Fast)
+   -------------------------------------------------------------------------- */
+@keyframes viewFadeIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.view-section:not(.hidden) {
+  animation: viewFadeIn 0.22s var(--ease-ui) both;
+}
+
+/* --------------------------------------------------------------------------
+   6. Hero Banners & Selective Thin Dot-Grid (Hero + Selected Section Headers)
+   -------------------------------------------------------------------------- */
+#view-simulation > div.bg-gradient-to-r,
+#view-mobile-jkn > div.bg-gradient-to-r,
+#view-pcare > div.bg-gradient-to-r {
+  position: relative;
+  border-radius: 18px !important;
+  padding: 22px 24px !important;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+/* Hospital Simulation Hero */
+#view-simulation > div.bg-gradient-to-r {
+  background: linear-gradient(130deg, var(--deep-navy) 0%, var(--medical-blue) 62%, var(--health-teal) 100%) !important;
+  box-shadow: 0 12px 28px -16px rgba(24, 49, 83, 0.45) !important;
+}
+
+/* Mobile JKN Hero (Medical Blue accent) */
+#view-mobile-jkn > div.bg-gradient-to-r {
+  background: linear-gradient(130deg, #1b4d82 0%, var(--medical-blue) 58%, var(--health-teal) 100%) !important;
+  box-shadow: 0 12px 28px -16px rgba(52, 120, 200, 0.42) !important;
+}
+
+/* P-Care FKTP Hero (Healthcare Teal accent) */
+#view-pcare > div.bg-gradient-to-r {
+  background: linear-gradient(130deg, #175c57 0%, var(--health-teal) 60%, #2d7fa8 100%) !important;
+  box-shadow: 0 12px 28px -16px rgba(38, 156, 145, 0.42) !important;
+}
+
+/* Selective thin dot-grid ONLY on hero banners (low contrast, non-distracting) */
+#view-simulation > div.bg-gradient-to-r::before,
+#view-mobile-jkn > div.bg-gradient-to-r::before,
+#view-pcare > div.bg-gradient-to-r::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.20) 1px, transparent 1px);
+  background-size: 16px 16px;
+  mask-image: linear-gradient(120deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.18) 72%, transparent 100%);
+  -webkit-mask-image: linear-gradient(120deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.18) 72%, transparent 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Selective subtle dot-grid on Architecture & Docs header strips ONLY */
+#view-architecture > div:first-child > div:first-child,
+#view-docs > div:first-child > div:first-child {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background-color: rgba(234, 242, 250, 0.55);
+  background-image:
+    radial-gradient(rgba(52, 120, 200, 0.14) 1px, transparent 1px),
+    linear-gradient(125deg, rgba(52, 120, 200, 0.05) 0%, rgba(38, 156, 145, 0.05) 100%);
+  background-size: 16px 16px, 100% 100%;
+  border: 1px solid rgba(52, 120, 200, 0.14);
+}
+
+/* --------------------------------------------------------------------------
+   7. Content Cards & Simulation Step Cards (Clean, Readable, Non-Flat)
+   -------------------------------------------------------------------------- */
+main .bg-white.rounded-2xl,
+main .bg-white.rounded-xl,
+main details.bg-white {
+  background-color: var(--surface) !important;
+  border-radius: 16px !important;
+  border-color: var(--border-neutral) !important;
+  box-shadow: var(--shadow-card) !important;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+[id^="sim-step-"],
+[id^="jkn-step-"],
+[id^="pcare-step-"] {
+  border-radius: 16px !important;
+}
+
+[id^="sim-step-"]:not(.opacity-50):hover,
+[id^="jkn-step-"]:not(.opacity-50):hover,
+[id^="pcare-step-"]:not(.opacity-50):hover {
+  box-shadow: var(--shadow-card-hover) !important;
+}
+
+/* Active step states — preserve .opacity-50 for upcoming steps */
+[id^="sim-step-"].border-sky-500,
+[id^="jkn-step-"].border-sky-500 {
+  border: 1.5px solid rgba(52, 120, 200, 0.55) !important;
+  background: linear-gradient(180deg, #ffffff 0%, rgba(234, 242, 250, 0.45) 100%) !important;
+  box-shadow:
+    0 10px 24px -14px rgba(52, 120, 200, 0.28),
+    0 2px 0 rgba(52, 120, 200, 0.16) !important;
+}
+
+[id^="pcare-step-"].border-teal-500 {
+  border: 1.5px solid rgba(38, 156, 145, 0.55) !important;
+  background: linear-gradient(180deg, #ffffff 0%, rgba(38, 156, 145, 0.05) 100%) !important;
+  box-shadow:
+    0 10px 24px -14px rgba(38, 156, 145, 0.28),
+    0 2px 0 rgba(38, 156, 145, 0.16) !important;
+}
+
+/* Completed step states */
+[id^="sim-step-"].border-emerald-300,
+[id^="jkn-step-"].border-emerald-300,
+[id^="pcare-step-"].border-emerald-300 {
+  border-color: rgba(38, 156, 145, 0.36) !important;
+  background: linear-gradient(90deg, rgba(38, 156, 145, 0.045), #ffffff 45%) !important;
+}
+
+/* Step number badges (Outfit — clean & authoritative, not cartoonish) */
+[id^="sim-dot-"],
+[id^="jkn-dot-"],
+[id^="pcare-dot-"] {
+  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif !important;
+  border-radius: 10px !important;
+}
+
+[id^="sim-dot-"].bg-sky-600,
+[id^="jkn-dot-"].bg-sky-600 {
+  background: linear-gradient(135deg, var(--medical-blue), #2a67b3) !important;
+  box-shadow: 0 4px 10px -4px rgba(52, 120, 200, 0.5) !important;
+}
+
+[id^="pcare-dot-"].bg-teal-600,
+[id^="sim-dot-"].bg-emerald-600,
+[id^="jkn-dot-"].bg-emerald-600,
+[id^="pcare-dot-"].bg-emerald-600 {
+  background: linear-gradient(135deg, var(--health-teal), var(--health-teal-dark)) !important;
+  box-shadow: 0 4px 10px -4px rgba(38, 156, 145, 0.45) !important;
+}
+
+/* Legacy helper preserved for backwards compatibility */
+.step-card { transition: all 0.22s var(--ease-ui); }
 .step-card.active {
-  border-color: #0284c7;
-  background-color: #f0f9ff;
-  box-shadow: 0 4px 20px -2px rgba(2, 132, 199, 0.15);
+  border-color: var(--medical-blue);
+  background-color: var(--soft-blue);
+  box-shadow: 0 6px 18px -6px rgba(52, 120, 200, 0.16);
 }
-
 .step-card.completed {
-  border-color: #10b981;
-  background-color: #f0fdf4;
+  border-color: var(--health-teal);
+  background-color: #f0fdfa;
 }
 
-/* Toast animations */
+/* --------------------------------------------------------------------------
+   8. Calibrated Button Hierarchy (Primary CTA vs Sub-Tabs vs Row Actions)
+   -------------------------------------------------------------------------- */
+button {
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    box-shadow 0.18s ease,
+    transform 0.16s var(--ease-ui) !important;
+}
+
+/* Primary CTA Buttons — explicitly exclude sub-tab bars & resource filter strips */
+main button:not(:disabled).bg-sky-600,
+main button:not(:disabled).bg-blue-600,
+#modal-body button[type="submit"].bg-sky-600 {
+  background: linear-gradient(135deg, var(--medical-blue) 0%, var(--medical-blue-dark) 100%);
+  border-radius: 10px;
+  box-shadow: 0 4px 12px -6px rgba(52, 120, 200, 0.55);
+}
+
+main button:not(:disabled).bg-emerald-600,
+main button:not(:disabled).bg-teal-600,
+main button:not(:disabled).bg-cyan-600 {
+  background: linear-gradient(135deg, var(--health-teal) 0%, var(--health-teal-dark) 100%);
+  border-radius: 10px;
+  box-shadow: 0 4px 12px -6px rgba(38, 156, 145, 0.52);
+}
+
+header button.bg-indigo-600,
+main button:not(:disabled).bg-indigo-600,
+main button:not(:disabled).bg-purple-600 {
+  background: linear-gradient(135deg, #475ec7 0%, #5b52b8 100%);
+  border-radius: 10px;
+  box-shadow: 0 4px 12px -6px rgba(71, 94, 199, 0.48);
+}
+
+main button:not(:disabled).bg-amber-600,
+main button:not(:disabled).bg-orange-600 {
+  background: linear-gradient(135deg, #d87a2c 0%, #bf6520 100%);
+  border-radius: 10px;
+  box-shadow: 0 4px 12px -6px rgba(191, 101, 32, 0.45);
+}
+
+main button:not(:disabled).bg-rose-600,
+#modal-body button.bg-red-600 {
+  background: linear-gradient(135deg, #d6455d 0%, #ba344b 100%);
+  border-radius: 10px;
+  box-shadow: 0 4px 12px -6px rgba(186, 52, 75, 0.42);
+}
+
+main button:not(:disabled).bg-slate-800,
+main button:not(:disabled).bg-slate-900 {
+  background: linear-gradient(135deg, #1f334f 0%, var(--deep-navy) 100%);
+  border-radius: 10px;
+  box-shadow: 0 4px 12px -6px rgba(24, 49, 83, 0.45);
+}
+
+/* Subtle hover lift ONLY for prominent CTA buttons */
+header button.bg-indigo-600:hover,
+main button[class*="shadow"]:not(:disabled):hover,
+#gql-btn-run:not(:disabled):hover,
+#anomaly-run:not(:disabled):hover,
+#modal-body button[type="submit"]:not(:disabled):hover {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+}
+
+header button.bg-indigo-600:active,
+main button[class*="shadow"]:not(:disabled):active,
+#gql-btn-run:not(:disabled):active,
+#anomaly-run:not(:disabled):active {
+  transform: translateY(0);
+}
+
+/* Segmented Sub-Tabs & Resource Filter Chips: clean flat-modern pills (no heavy shadow/jump) */
+.bg-slate-100.rounded-xl {
+  background: #f1f5f9 !important;
+  border: 1px solid var(--border-neutral);
+  border-radius: 11px !important;
+}
+
+.bg-slate-100.rounded-xl button,
+#fhir-resource-buttons button,
+#gql-template-bar button,
+#gql-template-list button,
+#modal-body .bg-slate-100 button {
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+.bg-slate-100.rounded-xl button.bg-sky-600,
+#fhir-resource-buttons button.bg-sky-600,
+#gql-template-bar button.bg-sky-600,
+#modal-body .bg-slate-100 button.bg-sky-600 {
+  background: var(--medical-blue) !important;
+  color: #ffffff !important;
+}
+
+#fhir-resource-buttons button.bg-emerald-600 {
+  background: var(--health-teal) !important;
+  color: #ffffff !important;
+}
+
+/* Compact Table Row Action Buttons */
+table button {
+  border-radius: 7px !important;
+  box-shadow: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   9. Form Controls & Checkboxes
+   -------------------------------------------------------------------------- */
+input[type="text"],
+input[type="password"],
+input[type="date"],
+input[type="number"],
+input[type="email"],
+select,
+textarea:not(#gql-editor):not(#gql-variables):not(#inspect-token-text) {
+  background-color: #ffffff;
+  border-color: #cbd5e1 !important;
+  border-radius: 10px !important;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+input[type="text"]:hover,
+input[type="password"]:hover,
+input[type="date"]:hover,
+input[type="number"]:hover,
+input[type="email"]:hover,
+select:hover,
+textarea:not(#gql-editor):not(#gql-variables):not(#inspect-token-text):hover {
+  border-color: rgba(52, 120, 200, 0.5) !important;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus,
+input[type="date"]:focus,
+input[type="number"]:focus,
+input[type="email"]:focus,
+select:focus,
+textarea:not(#gql-editor):not(#gql-variables):not(#inspect-token-text):focus {
+  border-color: var(--medical-blue) !important;
+  box-shadow: 0 0 0 3px rgba(52, 120, 200, 0.16) !important;
+  outline: none !important;
+}
+
+label:has(> input[type="checkbox"]) {
+  border-radius: 10px !important;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+label:has(> input[type="checkbox"]:checked) {
+  background-color: rgba(234, 242, 250, 0.72) !important;
+  border-color: rgba(52, 120, 200, 0.36) !important;
+}
+
+/* --------------------------------------------------------------------------
+   10. Tables & Calm Academic Audit Styling for AI Anomaly (#view-anomaly)
+   -------------------------------------------------------------------------- */
+main .overflow-x-auto.rounded-xl {
+  border-radius: 14px !important;
+  border-color: var(--border-neutral) !important;
+  background-color: #ffffff;
+}
+
+main table thead {
+  background: linear-gradient(90deg, rgba(52, 120, 200, 0.06) 0%, rgba(38, 156, 145, 0.05) 100%) !important;
+}
+
+main table thead th {
+  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700 !important;
+  color: var(--deep-navy) !important;
+  letter-spacing: 0.025em;
+}
+
+main table tbody tr {
+  transition: background-color 0.14s ease;
+}
+
+main table tbody tr:hover {
+  background-color: rgba(234, 242, 250, 0.45) !important;
+}
+
+/* AI Anomaly View: objective review-priority styling (indication != confirmed fraud) */
+#view-anomaly table thead {
+  background: linear-gradient(90deg, rgba(180, 105, 39, 0.08) 0%, rgba(24, 49, 83, 0.05) 100%) !important;
+}
+
+#view-anomaly #anomaly-summary span.rounded-full {
+  background-color: #f8fafc !important;
+  border: 1px solid var(--border-neutral);
+  color: var(--deep-navy);
+}
+
+#view-anomaly td.text-red-700 {
+  color: #9a3412 !important;
+  font-weight: 500;
+}
+
+/* Details accordions */
+details > summary {
+  transition: background-color 0.16s ease;
+}
+details.bg-white > summary:hover {
+  background-color: rgba(234, 242, 250, 0.45);
+  border-radius: 16px;
+}
+
+/* --------------------------------------------------------------------------
+   11. Developer Studio Code Panels & Inspector Drawer
+   -------------------------------------------------------------------------- */
+pre.bg-slate-900,
+pre.bg-slate-950,
+textarea#gql-editor,
+textarea#gql-variables,
+#view-fhir .bg-slate-900 {
+  background: linear-gradient(160deg, #0f172a 0%, #16233b 100%) !important;
+  border: 1px solid rgba(52, 120, 200, 0.24);
+  border-radius: 12px !important;
+}
+
+textarea#gql-editor:focus,
+textarea#gql-variables:focus {
+  border-color: rgba(96, 165, 250, 0.65) !important;
+  box-shadow: 0 0 0 3px rgba(52, 120, 200, 0.24) !important;
+}
+
+.drawer {
+  transition: transform 0.28s var(--ease-ui);
+}
+
+#inspector-drawer {
+  background: linear-gradient(175deg, #0f172a 0%, #15233c 100%) !important;
+  border-left: 1px solid rgba(52, 120, 200, 0.26) !important;
+  box-shadow: -12px 0 32px -12px rgba(15, 23, 42, 0.42) !important;
+  max-width: 100vw;
+}
+
+#inspector-drawer #inspect-token-text {
+  background: rgba(15, 23, 42, 0.78) !important;
+  border-color: rgba(52, 120, 200, 0.28) !important;
+  border-radius: 9px !important;
+}
+
+/* --------------------------------------------------------------------------
+   12. Modal Dialog, Toast Notifications & Callouts
+   -------------------------------------------------------------------------- */
+@keyframes modalPopIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+#app-modal {
+  background-color: rgba(15, 23, 42, 0.46) !important;
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+#app-modal:not(.hidden) #modal-panel {
+  animation: modalPopIn 0.22s var(--ease-ui) both;
+}
+
+#modal-panel {
+  border-radius: 18px !important;
+  border: 1px solid rgba(203, 213, 225, 0.85) !important;
+  box-shadow: 0 22px 48px -16px rgba(15, 23, 42, 0.30) !important;
+}
+
 @keyframes slideInRight {
   from { transform: translateX(110%); opacity: 0; }
-  to { transform: translateX(0); opacity: 1; }
+  to   { transform: translateX(0); opacity: 1; }
 }
 
 @keyframes slideOutRight {
   from { transform: translateX(0); opacity: 1; }
-  to { transform: translateX(110%); opacity: 0; }
+  to   { transform: translateX(110%); opacity: 0; }
 }
 
-.toast-enter {
-  animation: slideInRight 0.3s ease-out forwards;
+.toast-enter { animation: slideInRight 0.26s var(--ease-ui) forwards; }
+.toast-exit  { animation: slideOutRight 0.22s ease-in forwards; }
+
+#toast-container > div {
+  border-radius: 14px !important;
+  box-shadow: 0 12px 26px -10px rgba(15, 23, 42, 0.22) !important;
 }
 
-.toast-exit {
-  animation: slideOutRight 0.3s ease-in forwards;
+/* Callouts: preserve strong visibility of disclaimer & status feedback */
+main .bg-amber-50.border-amber-200 {
+  background: #fffbeb !important;
+  border-color: #fde68a !important;
+  border-radius: 12px !important;
 }
 
-/* Tab active indicator */
-.nav-tab.active {
-  background-color: #e0f2fe;
-  color: #0369a1;
-  font-weight: 600;
-  border-right: 3px solid #0284c7;
+main .bg-sky-50.border-sky-200 {
+  background: rgba(234, 242, 250, 0.65) !important;
+  border-color: rgba(52, 120, 200, 0.24) !important;
+  border-radius: 12px !important;
 }
 
-/* Drawer transitions */
-.drawer {
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+main .bg-emerald-50.border-emerald-200 {
+  background: rgba(236, 253, 245, 0.85) !important;
+  border-color: rgba(38, 156, 145, 0.28) !important;
+  border-radius: 12px !important;
+}
+
+/* --------------------------------------------------------------------------
+   13. Responsive Mobile & Tablet Slide-Over Sidebar Drawer (< 1024px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1023px) {
+  #workspace-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 40;
+    width: 272px !important;
+    max-width: 84vw;
+    transform: translateX(-105%);
+    transition: transform 0.26s var(--ease-ui);
+    box-shadow: 16px 0 36px -12px rgba(15, 23, 42, 0.28);
+  }
+
+  #workspace-sidebar.mobile-open {
+    transform: translateX(0);
+  }
+}
+
+@media (max-width: 768px) {
+  header.glass {
+    padding: 10px 12px !important;
+    gap: 8px;
+  }
+
+  main {
+    padding: 14px 12px !important;
+  }
+
+  #inspector-drawer {
+    width: 100vw !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   14. Reduced Motion Accessibility
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* ==========================================================================
+   VISUAL REFRESH 2.0 — Editorial Health-Tech Workspace
+   Stronger hierarchy, richer surfaces, clearer interaction states.
+   All existing DOM IDs, data-tab values and JavaScript handlers are preserved.
+   ========================================================================== */
+
+:root {
+  --ink-strong: #12243a;
+  --ink-soft: #52657a;
+  --line-soft: rgba(148, 163, 184, .22);
+  --blue-bright: #4389e8;
+  --teal-bright: #35b7a7;
+  --violet-accent: #7c73df;
+  --surface-elevated: rgba(255,255,255,.94);
+  --shadow-float: 0 18px 44px -24px rgba(20, 48, 83, .30);
+  --shadow-lift: 0 22px 42px -24px rgba(28, 82, 133, .34);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  color: var(--ink-strong);
+  background-color: #f3f7fc !important;
+  background-image:
+    radial-gradient(ellipse at 8% 5%, rgba(75, 145, 231, .13), transparent 32%),
+    radial-gradient(ellipse at 92% 8%, rgba(51, 183, 167, .12), transparent 29%),
+    radial-gradient(ellipse at 80% 92%, rgba(135, 119, 225, .08), transparent 30%),
+    linear-gradient(135deg, #f7faff 0%, #f1f6fb 48%, #f8f7fc 100%) !important;
+  background-attachment: scroll !important;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  opacity: .20;
+  background-image: radial-gradient(rgba(57, 104, 156, .24) .65px, transparent .65px);
+  background-size: 21px 21px;
+}
+
+.workspace-header {
+  min-height: 66px;
+  padding-top: 11px !important;
+  padding-bottom: 11px !important;
+  background: rgba(255,255,255,.88) !important;
+  border-bottom: 1px solid rgba(197, 211, 228, .75) !important;
+  box-shadow: 0 8px 28px -22px rgba(22, 53, 91, .42) !important;
+}
+
+.workspace-header > div:first-child a > div:first-child {
+  width: 42px !important;
+  height: 42px !important;
+  border-radius: 14px !important;
+  background: linear-gradient(145deg, #2563a8 0%, #3689d8 52%, #31aa9d 100%) !important;
+  box-shadow: 0 8px 18px -8px rgba(36, 110, 180, .62) !important;
+}
+
+.workspace-header h1 {
+  font-size: 14px !important;
+  letter-spacing: -.025em;
+}
+
+.workspace-header p {
+  font-size: 10.5px !important;
+  color: #6b7e92 !important;
+}
+
+.env-switcher {
+  padding: 5px !important;
+  gap: 4px !important;
+  border-radius: 15px !important;
+  background: #edf3f9 !important;
+}
+
+.env-pill {
+  padding: 8px 13px !important;
+  border-radius: 11px !important;
+  font-size: 11px !important;
+  transition: all .2s ease !important;
+}
+
+.env-pill.active {
+  color: #fff !important;
+  background: linear-gradient(130deg, #286bb1, #318fbd 58%, #299e91) !important;
+  border-color: transparent !important;
+  box-shadow: 0 5px 13px -7px rgba(27, 91, 151, .8) !important;
+}
+
+#health-badge {
+  padding: 6px 10px !important;
+  font-size: 10px !important;
+  box-shadow: 0 2px 8px -5px currentColor;
+}
+
+.workspace-shell {
+  min-height: 0;
+  background: transparent;
+}
+
+#workspace-sidebar {
+  width: 258px !important;
+  padding: 17px 12px !important;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(66, 137, 204, .12), transparent 34%),
+    linear-gradient(180deg, #fbfdff 0%, #f4f8fc 100%) !important;
+  border-right: 1px solid rgba(190, 207, 225, .8) !important;
+  box-shadow: 8px 0 28px -28px rgba(25, 57, 91, .55);
+}
+
+#workspace-sidebar .nav-group {
+  padding: 7px 6px 9px;
+  margin: 5px 0 9px;
+  border: 1px solid rgba(203, 216, 231, .55);
+  border-radius: 15px;
+  background: rgba(255,255,255,.56);
+}
+
+#workspace-sidebar > div:first-child > div:first-child {
+  padding: 6px;
+  margin-bottom: 11px;
+}
+
+#workspace-sidebar .nav-group-toggle {
+  padding: 8px 9px !important;
+  color: #73849a !important;
+  letter-spacing: .09em !important;
+}
+
+#workspace-sidebar .nav-group-body {
+  padding: 3px 2px 1px;
+}
+
+#workspace-sidebar .nav-tab {
+  min-height: 36px;
+  padding: 8px 10px !important;
+  border-radius: 10px !important;
+  font-size: 11px !important;
+}
+
+#workspace-sidebar .nav-tab.active {
+  background: linear-gradient(110deg, #286bb1 0%, #347fbd 58%, #279b91 100%) !important;
+  box-shadow: 0 7px 15px -10px rgba(32, 102, 163, .9) !important;
+  transform: translateX(2px);
+}
+
+#workspace-sidebar > div:last-child {
+  margin-top: 16px !important;
+  padding: 12px !important;
+  border-radius: 13px !important;
+  background: linear-gradient(135deg, rgba(225, 239, 251, .85), rgba(232, 246, 244, .8)) !important;
+  border: 1px solid rgba(166, 198, 222, .55) !important;
+}
+
+.workspace-main {
+  padding: 24px clamp(14px, 2.2vw, 34px) 36px !important;
+  background: transparent;
+}
+
+#workspace-context-bar {
+  padding: 11px 15px !important;
+  border-radius: 13px !important;
+  box-shadow: 0 5px 16px -14px rgba(25, 55, 91, .35);
+  backdrop-filter: blur(12px);
+}
+
+/* ---------- Learning Hub: make the landing page feel like a real product ---------- */
+
+#view-learning-hub {
+  max-width: 1380px !important;
+  gap: 23px !important;
+}
+
+.hub-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 260px;
+  padding: clamp(22px, 3vw, 38px) !important;
+  color: #fff !important;
+  border: 1px solid rgba(255,255,255,.16) !important;
+  border-radius: 25px !important;
+  background:
+    radial-gradient(circle at 82% 18%, rgba(71, 191, 199, .32), transparent 24%),
+    radial-gradient(circle at 92% 100%, rgba(111, 103, 220, .36), transparent 33%),
+    linear-gradient(118deg, #142f50 0%, #1d5687 48%, #217e83 100%) !important;
+  box-shadow: 0 24px 50px -27px rgba(20, 63, 104, .72) !important;
+}
+
+.hub-hero::before {
+  content: "";
+  position: absolute;
+  width: 360px;
+  height: 360px;
+  right: -85px;
+  top: -150px;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 50%;
+  box-shadow: 0 0 0 28px rgba(255,255,255,.035), 0 0 0 58px rgba(255,255,255,.025);
+  z-index: -1;
+}
+
+.hub-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: .18;
+  background-image: radial-gradient(rgba(255,255,255,.8) .8px, transparent .8px);
+  background-size: 19px 19px;
+  mask-image: linear-gradient(110deg, transparent 18%, #000 100%);
+}
+
+.hub-hero > div:first-child {
+  position: relative;
+  z-index: 1;
+}
+
+.hub-hero h2 {
+  max-width: 776px !important;
+  margin-top: 5px;
+  color: #fff !important;
+  font-size: clamp(26px, 3vw, 39px) !important;
+  line-height: 1.13 !important;
+  letter-spacing: -.045em !important;
+  text-wrap: balance;
+}
+
+.hub-hero p {
+  max-width: 776px !important;
+  color: rgba(239, 247, 255, .82) !important;
+  font-size: 12.5px !important;
+  line-height: 1.85 !important;
+}
+
+.hub-hero > div:first-child > div:first-child > span {
+  color: #d9f5f5 !important;
+  background: rgba(255,255,255,.11) !important;
+  border: 1px solid rgba(255,255,255,.22) !important;
+  letter-spacing: .12em !important;
+  backdrop-filter: blur(8px);
+}
+
+.hub-hero button {
+  min-height: 41px;
+  border-radius: 12px !important;
+  font-size: 11px !important;
+}
+
+.hub-hero button:first-child {
+  color: #163958 !important;
+  background: #fff !important;
+  box-shadow: 0 9px 20px -12px rgba(0,0,0,.55) !important;
+}
+
+.hub-hero button:first-child:hover {
+  background: #048b90 !important;
+  color: #ffffff !important;
+  transform: translateY(-2px);
+}
+
+.hub-hero button:last-child {
+  color: #fff !important;
+  background: rgba(255,255,255,.12) !important;
+  border: 1px solid rgba(255,255,255,.28) !important;
+}
+
+.hub-hero button:last-child:hover {
+  background: rgba(255,255,255,.2) !important;
+}
+
+.hub-hero > div:last-child {
+  position: relative;
+  z-index: 1;
+  padding-top: 15px !important;
+  border-color: rgba(255,255,255,.18) !important;
+  color: rgba(238,247,255,.8) !important;
+}
+
+.hub-hero #hub-connection-status {
+  background: rgba(255,255,255,.13) !important;
+  border-color: rgba(255,255,255,.22) !important;
+  color: #fff !important;
+}
+
+.hub-hero #hub-connection-detail,
+.hub-hero #hub-active-user,
+.hub-hero #hub-active-user strong {
+  color: rgba(240,248,255,.82) !important;
+}
+
+.hub-hero button[onclick*="architecture"] {
+  color: #c9f4ed !important;
+}
+
+/* Featured journey: editorial feature card with stronger focal point */
+.hub-featured {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(20px, 2.6vw, 31px) !important;
+  border: 1px solid rgba(170, 196, 221, .65) !important;
+  border-left: 5px solid #3986c7 !important;
+  border-radius: 22px !important;
+  background:
+    radial-gradient(circle at 95% 0%, rgba(73, 153, 206, .11), transparent 31%),
+    linear-gradient(135deg, #fff 0%, #f7fbff 65%, #f1faf8 100%) !important;
+  box-shadow: 0 16px 36px -27px rgba(27, 71, 111, .38) !important;
+}
+
+.hub-featured h3 {
+  color: #183653 !important;
+  font-size: clamp(18px, 1.7vw, 22px) !important;
+  letter-spacing: -.03em;
+}
+
+.hub-featured p {
+  max-width: 690px;
+  font-size: 12px !important;
+  line-height: 1.85 !important;
+  color: #5c6f83 !important;
+}
+
+.hub-featured > div:last-child {
+  padding: 18px !important;
+  border: 1px solid rgba(174, 197, 219, .65) !important;
+  border-radius: 17px !important;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(49, 155, 155, .1), transparent 40%),
+    #fff !important;
+  box-shadow: inset 0 1px 0 #fff, 0 10px 22px -20px rgba(28, 69, 108, .4);
+}
+
+.hub-featured > div:last-child > div:not(:first-child) {
+  padding: 7px 8px;
+  border-radius: 9px;
+  transition: background .18s ease, transform .18s ease;
+}
+
+.hub-featured > div:last-child > div:not(:first-child):hover {
+  background: #f0f7fc;
+  transform: translateX(2px);
+}
+
+.hub-featured > div:last-child > div:not(:first-child) > span:first-child {
+  width: 25px !important;
+  height: 25px !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 9px -5px rgba(27, 93, 148, .8);
+}
+
+/* Three learning tracks: distinct accents, depth and hover response */
+#view-learning-hub > .grid {
+  gap: 17px !important;
+}
+
+.hub-track-card {
+  justify-content: flex-start !important;
+  position: relative;
+  isolation: isolate;
+  min-height: 290px;
+  overflow: hidden;
+  padding: 22px !important;
+  border-radius: 20px !important;
+  border: 1px solid rgba(183, 201, 220, .72) !important;
+  box-shadow: 0 12px 28px -23px rgba(24, 57, 91, .42) !important;
+  transition: transform .24s var(--ease-ui), box-shadow .24s ease, border-color .24s ease !important;
+}
+
+.hub-track-card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 155px;
+  height: 155px;
+  right: -62px;
+  top: -76px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .045;
+}
+
+.hub-track-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 22px 38px -25px rgba(24, 57, 91, .48) !important;
+}
+
+.hub-track-journeys {
+  border-top: 4px solid #398bd0 !important;
+  background: linear-gradient(155deg, #fff 0%, #f7fbff 100%) !important;
+}
+
+.hub-track-operations {
+  border-top: 4px solid #31a89c !important;
+  background: linear-gradient(155deg, #fff 0%, #f5fbf9 100%) !important;
+}
+
+.hub-track-studio {
+  border: 1px solid rgba(104, 144, 190, .35) !important;
+  border-top: 4px solid #8a83e7 !important;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(100, 111, 208, .22), transparent 40%),
+    linear-gradient(145deg, #142c4b 0%, #1c3d60 60%, #1d5361 100%) !important;
+  box-shadow: 0 18px 34px -22px rgba(17, 44, 76, .8) !important;
+}
+
+.hub-track-card h3 {
+  font-size: 15px !important;
+  line-height: 1.35 !important;
+  letter-spacing: -.02em;
+}
+
+.hub-track-card p {
+  font-size: 11.5px !important;
+  line-height: 1.8 !important;
+}
+
+.hub-track-journeys h3,
+.hub-track-operations h3 { color: #183653 !important; }
+
+.hub-track-journeys > div > span:first-child {
+  color: #2873b4 !important;
+}
+
+.hub-track-operations > div > span:first-child {
+  color: #23877f !important;
+}
+
+.hub-track-studio h3 { color: #fff !important; }
+.hub-track-studio p { color: #c7d7e8 !important; }
+
+.hub-module-link {
+  min-height: 40px;
+  padding: 10px 12px !important;
+  border-radius: 11px !important;
+  background: rgba(255,255,255,.82);
+  border-color: rgba(185, 204, 222, .72) !important;
+}
+
+.hub-module-link:hover {
+  background: #fff !important;
+  border-color: rgba(61, 137, 197, .48) !important;
+  transform: translateX(4px) !important;
+  box-shadow: 0 7px 16px -13px rgba(28, 83, 132, .7);
+}
+
+.hub-track-studio button {
+  min-height: 40px;
+  padding: 10px 12px !important;
+  border-radius: 11px !important;
+  background: rgba(255,255,255,.085) !important;
+  border-color: rgba(192, 216, 239, .2) !important;
+  transition: background .18s ease, transform .18s ease !important;
+}
+
+.hub-track-studio button:hover {
+  background: rgba(255,255,255,.16) !important;
+  transform: translateX(3px);
+}
+
+/* ---------- Shared workspace surfaces ---------- */
+
+main .view-section > div.bg-white.rounded-2xl:first-child,
+main .view-section > div.bg-gradient-to-r:first-child {
+  border-radius: 20px !important;
+}
+
+main .view-section > div.bg-white.rounded-2xl,
+main .view-section > div.bg-white.rounded-xl {
+  border-color: rgba(190, 207, 225, .72) !important;
+}
+
+main .view-section h2 {
+  letter-spacing: -.025em;
+}
+
+main .view-section h3 {
+  letter-spacing: -.018em;
+}
+
+main .view-section .border-slate-200 {
+  border-color: rgba(190, 207, 225, .72) !important;
+}
+
+main .view-section .bg-slate-50 {
+  background-color: #f4f8fc !important;
+}
+
+main .view-section .text-slate-500 {
+  color: #65798e !important;
+}
+
+main .view-section .text-slate-600 {
+  color: #536a80 !important;
+}
+
+/* Make the first-level cards feel layered, without animating dense table rows. */
+main .view-section > div.bg-white.rounded-2xl,
+main .view-section > div.bg-white.rounded-xl,
+main .view-section > div > div.bg-white.rounded-2xl,
+main .view-section > div > div.bg-white.rounded-xl {
+  box-shadow: 0 10px 26px -23px rgba(26, 58, 92, .42) !important;
+}
+
+main .view-section > div.bg-white.rounded-2xl:hover,
+main .view-section > div.bg-white.rounded-xl:hover {
+  border-color: rgba(93, 151, 197, .45) !important;
+}
+
+/* Simulation banners: more depth and visual separation */
+#view-simulation > div.bg-gradient-to-r,
+#view-mobile-jkn > div.bg-gradient-to-r,
+#view-pcare > div.bg-gradient-to-r {
+  min-height: 155px;
+  display: flex;
+  align-items: center;
+  padding: 28px clamp(20px, 3vw, 36px) !important;
+  box-shadow: 0 20px 38px -24px rgba(18, 52, 87, .72) !important;
+}
+
+#view-simulation > div.bg-gradient-to-r::after,
+#view-mobile-jkn > div.bg-gradient-to-r::after,
+#view-pcare > div.bg-gradient-to-r::after {
+  content: "";
+  position: absolute;
+  width: 230px;
+  height: 230px;
+  right: 5%;
+  top: -115px;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 50%;
+  box-shadow: 0 0 0 24px rgba(255,255,255,.035), 0 0 0 52px rgba(255,255,255,.025);
+  pointer-events: none;
+}
+
+/* Step cards: stronger active state and a clearer completed state */
+[id^="sim-step-"],
+[id^="jkn-step-"],
+[id^="pcare-step-"] {
+  position: relative;
+  overflow: hidden;
+  border-radius: 17px !important;
+  transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease !important;
+}
+
+[id^="sim-step-"].border-sky-500,
+[id^="jkn-step-"].border-sky-500,
+[id^="pcare-step-"].border-teal-500 {
+  box-shadow: 0 12px 25px -17px rgba(37, 110, 175, .55), inset 4px 0 0 rgba(52, 120, 200, .9) !important;
+}
+
+[id^="sim-step-"].border-emerald-300,
+[id^="jkn-step-"].border-emerald-300,
+[id^="pcare-step-"].border-emerald-300 {
+  box-shadow: inset 4px 0 0 rgba(38, 156, 145, .65) !important;
+}
+
+/* Interactive workspace steppers */
+.ws-stepper-grid {
+  gap: 9px !important;
+  margin: 13px 0 !important;
+}
+
+.ws-step-pill {
+  min-height: 58px;
+  padding: 9px 10px !important;
+  border: 1px solid rgba(187, 205, 224, .8) !important;
+  border-radius: 13px !important;
+  background: rgba(255,255,255,.92) !important;
+  box-shadow: 0 6px 14px -13px rgba(20, 55, 90, .55);
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease !important;
+}
+
+.ws-step-pill:not(:disabled):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 20px -15px rgba(28, 89, 143, .55);
+}
+
+.ws-step-pill .ws-step-num {
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 9px !important;
+  font-family: 'Outfit', sans-serif;
+  font-size: 12px !important;
+}
+
+.ws-step-pill.ws-step-active {
+  border-color: rgba(51, 129, 193, .62) !important;
+  background: linear-gradient(145deg, #fff 0%, #edf6ff 100%) !important;
+  box-shadow: 0 10px 20px -15px rgba(34, 110, 177, .65), inset 0 0 0 1px rgba(65, 139, 199, .12) !important;
+}
+
+.ws-step-pill.ws-step-done {
+  border-color: rgba(49, 164, 145, .35) !important;
+  background: linear-gradient(145deg, #fff 0%, #effaf7 100%) !important;
+}
+
+.ws-step-pill.ws-step-upcoming {
+  opacity: .66;
+  background: #f7f9fc !important;
+}
+
+#sim-actor-bar,
+#jkn-context-bar,
+#pcare-context-bar {
+  padding: 12px 14px !important;
+  margin: 10px 0 14px;
+  border: 1px solid rgba(174, 201, 222, .68);
+  border-radius: 13px;
+  background: linear-gradient(100deg, #edf6ff, #f2fbf8);
+}
+
+/* Buttons: tactile primary, calm secondary */
+main button:not(:disabled).bg-sky-600,
+main button:not(:disabled).bg-blue-600,
+main button:not(:disabled).bg-emerald-600,
+main button:not(:disabled).bg-teal-600,
+main button:not(:disabled).bg-indigo-600 {
+  min-height: 34px;
+  box-shadow: 0 6px 13px -9px rgba(30, 91, 145, .72) !important;
+}
+
+main button:not(:disabled).bg-sky-600:hover,
+main button:not(:disabled).bg-blue-600:hover,
+main button:not(:disabled).bg-emerald-600:hover,
+main button:not(:disabled).bg-teal-600:hover,
+main button:not(:disabled).bg-indigo-600:hover {
+  transform: translateY(-2px);
+  filter: saturate(1.06) brightness(1.03);
+}
+
+main button:disabled {
+  cursor: not-allowed;
+}
+
+button, a, input, select, textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible, a:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible {
+  outline: 3px solid rgba(58, 135, 203, .48) !important;
+  outline-offset: 2px;
+}
+
+/* Tables and data-heavy areas */
+main .overflow-x-auto {
+  border-radius: 15px !important;
+  box-shadow: 0 8px 20px -18px rgba(25, 57, 91, .42);
+}
+
+main table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+main table thead th {
+  padding-top: 12px !important;
+  padding-bottom: 12px !important;
+  font-size: 10.5px !important;
+  text-transform: uppercase;
+  letter-spacing: .055em;
+}
+
+main table tbody td {
+  padding-top: 10px !important;
+  padding-bottom: 10px !important;
+  font-size: 11px;
+}
+
+/* Developer Studio — distinguish code tools from business workflows */
+#view-api-explorer,
+#view-api-catalog,
+#view-fhir {
+  --studio-line: rgba(112, 151, 190, .28);
+}
+
+#view-api-explorer pre,
+#view-api-explorer textarea,
+#view-api-catalog pre,
+#view-fhir pre,
+#inspector-drawer pre {
+  border-radius: 13px !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.045), 0 10px 24px -20px rgba(0,0,0,.7);
+}
+
+#view-api-explorer .bg-slate-900,
+#view-api-explorer .bg-slate-950,
+#view-fhir .bg-slate-900 {
+  border-color: rgba(104, 151, 198, .26) !important;
+}
+
+/* Modal and toast polish */
+#modal-panel {
+  border-radius: 21px !important;
+  padding: clamp(17px, 2vw, 26px) !important;
+}
+
+#modal-title {
+  font-size: 16px !important;
+}
+
+#toast-container {
+  right: 18px !important;
+  bottom: 18px !important;
+}
+
+#toast-container > div {
+  backdrop-filter: blur(12px);
+  border-radius: 15px !important;
+}
+
+/* Mobile drawer remains controlled by existing WorkspaceUI handlers */
+@media (max-width: 1023px) {
+  #workspace-sidebar {
+    top: 0;
+    width: min(300px, 86vw) !important;
+    padding-top: 18px !important;
+    background: #f8fbff !important;
+  }
+
+  #mobile-nav-backdrop:not(.hidden) {
+    background: rgba(8, 23, 42, .52) !important;
+    backdrop-filter: blur(4px);
+  }
+
+  .workspace-main {
+    padding: 16px 14px 28px !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .workspace-header {
+    min-height: 60px;
+    padding: 9px 11px !important;
+  }
+
+  .workspace-header > div:last-child {
+    gap: 5px !important;
+  }
+
+  #health-badge {
+    max-width: 38px;
+    overflow: hidden;
+    padding: 7px !important;
+    white-space: nowrap;
+  }
+
+  #health-badge #health-text {
+    display: none;
+  }
+
+  .hub-hero {
+    min-height: auto;
+    padding: 22px 18px !important;
+    border-radius: 20px !important;
+  }
+
+  .hub-hero h2 {
+    font-size: 27px !important;
+  }
+
+  .hub-hero > div:last-child {
+    align-items: flex-start !important;
+  }
+
+  .hub-featured {
+    padding: 19px !important;
+  }
+
+  .hub-track-card {
+    min-height: 0;
+    padding: 19px !important;
+  }
+
+  .ws-stepper-5,
+  .ws-stepper-8,
+  .ws-stepper-9 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  #toast-container {
+    left: 12px !important;
+    right: 12px !important;
+    bottom: 12px !important;
+    max-width: none !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .workspace-header p { display: none !important; }
+  .workspace-header > div:first-child a { gap: 8px !important; }
+  .workspace-header > div:first-child a > div:first-child {
+    width: 36px !important;
+    height: 36px !important;
+  }
+  .hub-hero h2 { font-size: 24px !important; }
+  .hub-featured > div:last-child { padding: 12px !important; }
+  main table { min-width: 620px; }
+}
+
+/* Reduced-motion support */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+/* ==========================================================
+   PLAYFUL LEARNING HUB — illustrated, tactile product design
+   Keeps the existing application routes and interactions.
+   ========================================================== */
+:root {
+  --hub-ink: #243247;
+  --hub-muted: #69778a;
+  --hub-teal: #087f83;
+  --hub-coral: #ff806e;
+  --hub-yellow: #f6c75d;
+  --hub-lilac: #b8a5f4;
+}
+.workspace-shell { background: #f6f7f4 !important; }
+.workspace-main { background: #f6f7f4 !important; }
+.hub-hero {
+  position: relative; overflow: hidden; isolation: isolate;
+  min-height: 248px; padding: 27px 30px !important;
+  border: 1px solid #e8e9e4 !important; border-radius: 25px !important;
+  background: linear-gradient(112deg,#fffdf8 0%,#fffaf0 54%,#eef8f5 100%) !important;
+  box-shadow: 0 10px 28px rgba(43,63,68,.055) !important;
+}
+.hub-hero:before { content:""; position:absolute; width:340px;height:340px;right:17%;top:-230px;border-radius:50%;background:#f8df9a;opacity:.25;z-index:-1; }
+.hub-hero > .flex:first-child { align-items:center !important; min-height:160px; }
+.hub-hero > .flex:first-child > div:first-child { max-width:600px; position:relative; z-index:2; }
+.hub-hero h2 { max-width:580px; font-size:clamp(27px,3vw,38px) !important; line-height:1.13 !important; letter-spacing:-1.3px; color:#25364a !important; }
+.hub-hero p { max-width:570px; color:#687587 !important; font-size:13px !important; line-height:1.75 !important; }
+.hub-hero .inline-flex.rounded-full { background:#fff1d7 !important; color:#9a641d !important; border:1px solid #f2dfb7 !important; }
+.hub-hero button[onclick*="simulation"] { background:#087f83 !important; border-radius:999px !important; padding:11px 18px !important; box-shadow:0 5px 0 #05686b,0 8px 16px #087f8326 !important; transition:transform .18s,box-shadow .18s !important; }
+.hub-hero button[onclick*="simulation"]:hover { transform:translateY(-3px);box-shadow:0 8px 0 #05686b,0 12px 20px #087f8326 !important; }
+.hub-hero button[onclick*="docs"] { border-radius:999px !important; background:#fff !important; border:1px solid #e8e4d9 !important; }
+.hub-hero-art { width:min(36%,330px);height:190px;position:relative;flex:0 0 32%;margin:0 12px 0 0; }
+.hub-art-orbit { position:absolute;width:185px;height:150px;border:1.5px dashed #d3c8a8;border-radius:50%;transform:rotate(-18deg);left:55px;top:12px; }
+.hub-art-board { position:absolute;left:54px;top:26px;width:205px;height:130px;background:#fff;border:1px solid #e8e4d9;border-radius:14px;transform:rotate(-4deg);box-shadow:0 13px 25px #47556920;overflow:hidden; }
+.hub-art-board-top {height:23px;background:#f7f6f1;display:flex;align-items:center;gap:4px;padding:0 9px;border-bottom:1px solid #efeee8;}
+.hub-art-board-top span,.studio-dots i {width:5px;height:5px;border-radius:50%;background:#ff9a84;}.hub-art-board-top span:nth-child(2){background:#f3c75d}.hub-art-board-top span:nth-child(3){background:#72c6a7}
+.hub-art-board-top b {font-size:6px;letter-spacing:1px;color:#82909a;margin-left:auto;}
+.hub-art-board-content {height:82px;display:flex;align-items:center;justify-content:space-evenly;}
+.hub-art-book {width:57px;height:44px;position:relative;background:#ffb66d;border-radius:7px 4px 4px 7px;transform:rotate(-8deg);box-shadow:inset 5px 0 #f09b59;}
+.hub-art-book:after {content:"";position:absolute;left:28px;top:0;width:2px;height:100%;background:#fff0d2;}
+.hub-art-book i {position:absolute;left:8px;width:12px;height:2px;background:#fff0d2;border-radius:2px;top:12px}.hub-art-book i:nth-child(2){top:19px;width:17px}.hub-art-book i:nth-child(3){left:35px;top:12px;width:13px}.hub-art-book i:nth-child(4){left:35px;top:19px;width:10px}
+.hub-art-cross {width:34px;height:34px;border-radius:11px;background:#c8e9df;color:#087f83;font-size:28px;line-height:34px;text-align:center;font-weight:800;transform:rotate(8deg);}
+.hub-art-chart {height:45px;width:38px;display:flex;align-items:end;gap:4px;padding:5px;background:#f3edff;border-radius:8px;}.hub-art-chart span{width:5px;border-radius:4px;background:#9c8be3;height:40%}.hub-art-chart span:nth-child(2){height:75%;background:#ff9a84}.hub-art-chart span:nth-child(3){height:55%;background:#f2c45e}.hub-art-chart span:nth-child(4){height:90%;background:#69bca7}
+.hub-art-board-foot {display:flex;gap:5px;padding:0 13px}.hub-art-board-foot span{height:7px;border-radius:5px;background:#e9f0ed;width:28%}.hub-art-board-foot span:first-child{background:#c7e6dc;width:40%}
+.hub-art-spark {position:absolute;color:#efa93d;font-size:25px;font-weight:800}.hub-art-spark-one{top:4px;right:38px}.hub-art-spark-two{bottom:18px;left:22px;color:#9b8ce3;font-size:20px}
+.hub-art-bubble {position:absolute;width:35px;height:35px;border-radius:12px;display:grid;place-items:center;font-weight:900;box-shadow:0 5px 12px #34405420}.hub-art-bubble-a{background:#ff8c78;color:white;right:30px;top:55px;transform:rotate(9deg)}.hub-art-bubble-b{background:#f6d16e;color:#7a5b17;left:38px;bottom:24px;transform:rotate(-10deg)}
+.hub-art-caption {position:absolute;right:3px;bottom:2px;font-size:9px;font-weight:800;letter-spacing:.04em;color:#748174;background:#fff;padding:7px 11px;border-radius:20px;box-shadow:0 3px 10px #34405412}.hub-art-caption span{color:#e9a83b}
+.hub-hero > .border-t { border-color:#eee9dd !important; }
+#hub-connection-status { background:#fff !important; border-color:#e8e8df !important; }
+.hub-featured { border:1px solid #e9e8e0 !important;border-radius:23px !important;background:#fff !important;box-shadow:0 8px 24px #3641520a !important;padding:22px !important; }
+.hub-featured h3 {font-size:20px !important;letter-spacing:-.4px;color:#26384b !important;}
+.hub-featured p {font-size:12.5px !important;line-height:1.75 !important;color:#697789 !important;}
+.hub-featured .bg-slate-50 {background:#f4f8f5 !important;border:1px solid #e4eee7 !important;border-radius:17px !important;padding:16px !important;}
+.hub-featured .bg-slate-50 > div:not(:first-child) {padding:7px 5px;border-bottom:1px dashed #dfe8e1;}
+.hub-featured .bg-slate-50 > div:last-child {border-bottom:0;}
+.hub-track-card {position:relative;overflow:hidden;min-height:440px;border-radius:22px !important;border:1px solid #e9e8e0 !important;background:#fff !important;padding:15px !important;box-shadow:0 7px 20px #3440540a !important;transition:transform .22s,box-shadow .22s !important;}
+.hub-track-card:hover {transform:translateY(-5px);box-shadow:0 15px 30px #34405416 !important;}
+.hub-track-visual {height:148px;position:relative;overflow:hidden;border-radius:16px;margin-bottom:3px;}
+.hub-track-visual small {position:absolute;left:14px;bottom:10px;font-size:7px;letter-spacing:1.4px;font-weight:900;opacity:.65;}
+.journey-visual {background:#e7f4ef;}
+.journey-visual:before {content:"";position:absolute;width:180px;height:180px;border-radius:50%;background:#c8e8dc;right:-25px;top:-78px;}
+.visual-sun {position:absolute;width:39px;height:39px;border-radius:50%;background:#f6ca66;right:43px;top:21px;box-shadow:0 0 0 9px #f6ca6630;}
+.visual-path {position:absolute;left:34px;right:30px;bottom:29px;height:42px;border:3px dashed #79b7a5;border-color:#79b7a5 transparent transparent;border-radius:50%;transform:rotate(-7deg);}
+.visual-person {position:absolute;left:83px;top:27px;width:53px;height:87px;}
+.visual-person span {display:block;width:27px;height:27px;border-radius:50%;background:#b87959;margin:auto;box-shadow:inset 0 -5px #9f634c;}
+.visual-person i {display:block;width:48px;height:52px;background:#ff8878;border-radius:18px 18px 8px 8px;margin:3px auto 0;transform:rotate(-5deg);box-shadow:inset -7px 0 #ed746b;}
+.visual-phone {position:absolute;right:74px;top:31px;width:37px;height:66px;border:3px solid #405c68;border-radius:8px;background:#fff;transform:rotate(9deg);padding:13px 5px 4px;box-shadow:0 5px 10px #355c5525;}
+.visual-phone b {position:absolute;top:5px;left:12px;width:8px;height:2px;border-radius:2px;background:#9aaca8}.visual-phone span{display:block;height:4px;border-radius:3px;background:#bce0d4;margin:4px 0}.visual-phone span:nth-of-type(2){width:70%;background:#ffb5a8}
+.visual-plus {position:absolute;right:31px;bottom:35px;width:25px;height:25px;border-radius:8px;background:#fff;color:#07837f;text-align:center;font-size:22px;font-weight:800;line-height:25px;transform:rotate(8deg);}
+.operations-visual {background:#fff1df;}
+.operations-visual:before {content:"";position:absolute;width:150px;height:150px;border-radius:50%;background:#ffdfb7;left:-40px;top:-70px;}
+.ops-folder {position:absolute;left:67px;top:41px;width:83px;height:61px;border-radius:9px;background:#f5b45f;transform:rotate(-7deg);box-shadow:inset 0 -7px #eaa14e,0 8px 14px #a66d2830;}
+.ops-folder:before {content:"";position:absolute;top:-9px;left:8px;width:34px;height:14px;background:#f5b45f;border-radius:6px 6px 0 0;}.ops-folder span{position:absolute;left:12px;top:17px;width:48px;height:4px;border-radius:3px;background:#fff0d8}.ops-folder i{position:absolute;left:12px;top:27px;width:37px;height:4px;border-radius:3px;background:#fff0d8}.ops-folder b{position:absolute;left:12px;top:37px;width:25px;height:4px;border-radius:3px;background:#fff0d8}
+.ops-check {position:absolute;left:135px;top:22px;width:32px;height:32px;border-radius:11px;background:#7dbb9d;color:white;text-align:center;line-height:32px;font-size:20px;font-weight:900;transform:rotate(10deg);box-shadow:0 4px 8px #4b8e6c30;}
+.ops-chart {position:absolute;right:48px;bottom:30px;width:63px;height:44px;background:#fffaf2;border-radius:9px;padding:8px;display:flex;align-items:end;gap:5px;}.ops-chart span{flex:1;background:#f2b35b;border-radius:4px 4px 2px 2px;height:35%}.ops-chart span:nth-child(2){height:70%;background:#e88d70}.ops-chart span:nth-child(3){height:55%;background:#8ebca2}.ops-chart span:nth-child(4){height:90%;background:#7aaf9a}
+.ops-coin {position:absolute;right:32px;top:27px;width:31px;height:31px;border-radius:50%;background:#f5d36f;border:3px solid #fff0c0;color:#85651e;display:grid;place-items:center;font-size:9px;font-weight:900;}
+.studio-visual {background:#eae8ff;}
+.studio-visual:before {content:"";position:absolute;width:170px;height:170px;border-radius:50%;background:#d1cbff;right:-28px;top:-85px;}
+.studio-window {position:absolute;left:48px;top:22px;width:172px;height:102px;background:#303958;border:4px solid #fff;border-radius:11px;box-shadow:0 9px 16px #48427630;transform:rotate(3deg);padding:21px 12px 8px;}
+.studio-dots {position:absolute;top:7px;left:9px;display:flex;gap:4px}.studio-dots i{background:#ff8f80}.studio-dots i:nth-child(2){background:#f3c65d}.studio-dots i:nth-child(3){background:#79c6a7}
+.studio-window b {position:absolute;right:12px;top:31px;color:#ffcf73;font-size:23px;letter-spacing:-3px}.studio-window span{display:block;color:#a9d9d0;font:7px monospace;margin:7px 0}.studio-window span:last-child{color:#c4baff;font-size:6px;letter-spacing:1px}
+.studio-orbit {position:absolute;width:36px;height:36px;border:2px dashed #9185d6;border-radius:50%;right:34px;bottom:26px;}.studio-star{position:absolute;right:31px;top:22px;color:#f3bf59;font-size:25px;}
+.hub-track-journeys {background:linear-gradient(180deg,#fff 0%,#fbfefd 100%) !important;}
+.hub-track-operations {background:linear-gradient(180deg,#fff 0%,#fffdf9 100%) !important;}
+.hub-track-studio {background:linear-gradient(180deg,#343b61 0%,#252d4c 100%) !important;border:0 !important;}
+.hub-track-card h3 {font-size:16px !important;line-height:1.3 !important;letter-spacing:-.25px;}
+.hub-track-card p {font-size:11.5px !important;line-height:1.7 !important;}
+.hub-track-card .hub-module-link,.hub-track-card button {border-radius:11px !important;transition:transform .16s,background .16s,border-color .16s !important;}
+.hub-track-card button:hover {transform:translateX(3px);}
+.hub-track-card .text-sky-700,.hub-track-card .text-teal-700 {letter-spacing:1px;font-size:9px !important;}
+.hub-track-studio p {color:#d0d5e5 !important;}
+.hub-track-studio button {background:#ffffff12 !important;border-color:#ffffff20 !important;}
+.hub-track-studio button:hover {background:#ffffff20 !important;}
+@media (max-width: 900px) { .hub-hero-art{width:260px;flex-basis:260px;margin-right:0}.hub-track-card{min-height:0}.hub-track-visual{height:135px;} }
+@media (max-width: 680px) { .hub-hero-art{width:100%;height:155px;flex-basis:100%;margin:0 auto}.hub-hero > .flex:first-child{gap:12px !important}.hub-art-board{left:calc(50% - 103px)}.hub-art-orbit{left:calc(50% - 100px)}.hub-art-bubble-a{right:calc(50% - 145px)}.hub-art-bubble-b{left:calc(50% - 145px)}.hub-art-spark-one{right:calc(50% - 150px)}.hub-art-spark-two{left:calc(50% - 150px)}.hub-track-card{padding:13px !important;} }
+
+/* =========================================================
+   LEARNING HUB CONTRAST FIX — status strip & hero controls
+   Fixes pale text inherited from the previous dark-hero theme.
+   ========================================================= */
+.hub-hero > .flex:first-child > div:first-child > span:first-child {
+  color: #54706f !important;
+  background: #eaf5f1 !important;
+  border-color: #cfe5dc !important;
+}
+.hub-hero > div:last-child {
+  color: #64748b !important;
+  border-color: #e8e9e2 !important;
+}
+.hub-hero #hub-connection-status {
+  color: #365b53 !important;
+  background: #ffffff !important;
+  border: 1px solid #dce9e2 !important;
+}
+.hub-hero #hub-connection-status span:last-child {
+  color: #365b53 !important;
+}
+.hub-hero #hub-connection-detail {
+  color: #64748b !important;
+}
+.hub-hero #hub-active-user,
+.hub-hero #hub-active-user strong {
+  color: #334155 !important;
+}
+.hub-hero button[onclick*="architecture"] {
+  color: #087f83 !important;
+  background: #eaf5f1 !important;
+  border: 1px solid #d5eae2 !important;
+  border-radius: 999px !important;
+  padding: 8px 12px !important;
+}
+.hub-hero button[onclick*="docs"] {
+  color: #526273 !important;
+  background: #ffffff !important;
+  border: 1px solid #e7e4da !important;
+}
+.hub-hero button[onclick*="docs"]:hover {
+  color: #087f83 !important;
+  background: #f1f8f5 !important;
+}
+
+/* FIX: pastikan teks dan ikon CTA Mulai Simulasi tetap putih */
+.hub-hero button[onclick*="simulation"],
+.hub-hero button[onclick*="simulation"] span,
+.hub-hero button[onclick*="simulation"] i,
+.hub-hero button[onclick*="simulation"] svg {
+  color: #ffffff !important;
+}
+
+.hub-hero button[onclick*="simulation"]:hover,
+.hub-hero button[onclick*="simulation"]:hover span,
+.hub-hero button[onclick*="simulation"]:hover i,
+.hub-hero button[onclick*="simulation"]:hover svg {
+  color: #ffffff !important;
 }
