@@ -155,8 +155,6 @@ services:
       - OPENSEARCH_BASIC_TOKEN=${OPENSEARCH_BASIC_TOKEN:-}
     depends_on:
       - backend
-    volumes:
-      - ./conf/nginx:/conf/
     expose:
       - "80"
     networks:
