@@ -168,7 +168,7 @@ services:
     restart: always
     environment:
       - PORT=3000
-      - OPENIMIS_HOST=http://frontend:80
+      - OPENIMIS_HOST=${OPENIMIS_HOST:-http://frontend:80}
       - PYTHON_BIN=/opt/venv/bin/python3
     depends_on:
       - frontend
