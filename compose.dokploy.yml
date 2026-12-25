@@ -1,0 +1,193 @@
+x-api: &default-api
+  image: ghcr.io/openimis/openimis-be:${BE_TAG:-develop}
+  environment:
+    - DB_DEFAULT=${DB_DEFAULT:-postgresql}
+    - DB_HOST=${DB_HOST:-db}
+    - DB_PORT=${DB_PORT:-5432}
+    - DB_NAME=${DB_NAME}
+    - DB_USER=${DB_USER}
+    - DB_PASSWORD=${DB_PASSWORD}
+    - SECRET_KEY=${SECRET_KEY}
+    - SITE_ROOT=api
+    - SITE_URL=${DOMAIN}
+    - CELERY_BROKER_URL=amqp://rabbitmq
+    - MODE=${MODE:-Prod}
+    - HOSTS=${HOSTS}
+    - CACHE_BACKEND=${CACHE_BACKEND}
+    - CACHE_URL=${CACHE_URL}
+    - CACHE_OPTIONS=${CACHE_OPTIONS}
+    - OPENSEARCH_ADMIN=${OPENSEARCH_ADMIN:-admin}
+    - OPENSEARCH_PASSWORD=${OPENSEARCH_PASSWORD:-}
+    - OPENSEARCH_HOSTS=${OPENSEARCH_HOSTS:-opensearch:9200}
+  volumes:
+    - photos:/openimis-be/openIMIS/images/insurees
+  depends_on:
+    db:
+      condition: service_healthy
+  networks:
+    - openimis-net
+
+services:
+  db:
+    image: ghcr.io/openimis/openimis-pgsql:${DB_TAG:-latest}
+    environment:
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+      - POSTGRES_DB=${DB_NAME}
+      - POSTGRES_USER=${DB_USER}
+      - DEMO_DATASET=${DEMO_DATASET:-true}
+      - DB_ENGINE=django.db.backends.postgresql
+    healthcheck:
+      test: pg_isready -U ${DB_USER} -d ${DB_NAME}
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    volumes:
+      - database:/var/lib/postgresql/18/data
+    restart: always
+    networks:
+      - openimis-net
+
+  redis:
+    image: redis:latest
+    restart: always
+    command: redis-server /usr/local/etc/redis/redis.conf --requirepass ${REDIS_PASSWORD}
+    volumes:
+      - redis-database:/data
+      - ./conf/redis/redis.conf:/usr/local/etc/redis/redis.conf
+    environment:
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - REDIS_PORT=6379
+      - REDIS_DATABASES=1
+    networks:
+      - openimis-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "$$REDIS_PASSWORD", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  opensearch:
+    image: opensearchproject/opensearch:3.8.0
+    environment:
+      - "discovery.type=${DISCOVERY_TYPE:-single-node}"
+      - "cluster.name=${CLUSTER_NAME:-my_opensearch_cluster}"
+      - "http.port=9200"
+      - "plugins.security.ssl.http.enabled=${SLL_HTTP_ENABLED:-false}"
+      - "plugins.security.disabled=${OPENSEARCH_SECURITY_DISABLED:-true}"
+      - "DISABLE_INSTALL_DEMO_CONFIG=${OPENSEARCH_DISABLE_DEMO_CONFIG:-true}"
+      - "OPENSEARCH_INITIAL_ADMIN_PASSWORD=${OPENSEARCH_PASSWORD:-}"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    volumes:
+      - opensearch-data1:/usr/share/opensearch/data
+    networks:
+      - openimis-net
+
+  opensearch-dashboards:
+    image: opensearchproject/opensearch-dashboards:3.8.0
+    environment:
+      - 'OPENSEARCH_HOSTS=["http://opensearch:9200"]'
+      - "DISABLE_SECURITY_DASHBOARDS_PLUGIN=${OPENSEARCH_SECURITY_DISABLED:-true}"
+      - SERVER_BASEPATH=/opensearch
+      - SERVER_REWRITEBASEPATH=true
+    networks:
+      - openimis-net
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "rabbitmq-diagnostics -q ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    networks:
+      - openimis-net
+
+  migrations:
+    <<: *default-api
+    command: init
+    restart: "no"
+
+  backend:
+    <<: *default-api
+    command: start
+    restart: always
+    depends_on:
+      migrations:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  worker:
+    <<: *default-api
+    command: worker --concurrency=${CELERY_CONCURRENCY:-4} --max-tasks-per-child=${CELERY_MAX_TASK_PER_CHILD:-50} --loglevel=INFO
+    restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A openIMIS inspect ping --timeout=10 --destination celery@$$HOSTNAME || exit 1"]
+      interval: 25s
+      timeout: 12s
+      retries: 4
+      start_period: 40s
+    depends_on:
+      migrations:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    deploy:
+      mode: replicated
+      replicas: ${WORKER_REPLICAS:-2}
+
+  frontend:
+    image: ghcr.io/openimis/openimis-fe:${FE_TAG:-develop}
+    restart: always
+    environment:
+      - REACT_APP_SENTRY_DSN=${REACT_APP_SENTRY_DSN:-}
+      - REACT_APP_API_URL=api
+      - NEW_OPENIMIS_HOST=${DOMAIN}
+      - OPENIMIS_CONF_JSON=${OPENIMIS_FE_CONF_JSON:-}
+      - OPENSEARCH_BASIC_TOKEN=${OPENSEARCH_BASIC_TOKEN:-}
+    depends_on:
+      - backend
+    volumes:
+      - ./conf/nginx:/conf/
+    expose:
+      - "80"
+    networks:
+      - openimis-net
+      - dokploy-network
+
+  sandbox:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    restart: always
+    environment:
+      - PORT=3000
+      - OPENIMIS_HOST=http://frontend:80
+      - PYTHON_BIN=/opt/venv/bin/python3
+    depends_on:
+      - frontend
+    expose:
+      - "3000"
+    networks:
+      - openimis-net
+      - dokploy-network
+
+networks:
+  openimis-net:
+    name: "${PROJECT_NAME:-openimis}-net"
+  dokploy-network:
+    external: true
+
+volumes:
+  database:
+  photos:
+  redis-database:
+  opensearch-data1:
